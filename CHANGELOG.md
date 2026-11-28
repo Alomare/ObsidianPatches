@@ -2,6 +2,10 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
+## Next
+
+- Fixed: **Expedite mission end** on Instant no longer stops with an error on the last screen after a completed mission, which switched the mod off and could close the game.
+
 ## 1.14.0
 
 - New: **Rumbler echo fix**, on by default. A Rumbler burst no longer plays a second firing sound and flash, with no shell, about a second after the burst.

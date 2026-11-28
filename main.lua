@@ -827,7 +827,13 @@ do
 			sub = done
 			obsidian.log("expedite mission end: results skipped")
 		end
-		if expedite == "instant" and done and sub == done then pcall(stamp_point, self) end
+		if expedite == "instant" and done and sub == done then
+			pcall(stamp_point, self)
+			-- Done draws the stars of a completed mission from the count that only the skipped
+			-- MissionScore on_enter sets (objectives, extraction, deaths: three in every mission
+			-- type); nil there ends each frame in an error.
+			if self.total_stars == nil then self.total_stars = 3 end
+		end
 		local steps = self.sub_state_states
 		local r = { original(self, sub, ...) }
 		phase.elapsed, phase.pressed, phase.speed = 0, false, 2
