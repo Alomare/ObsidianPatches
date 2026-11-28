@@ -2,7 +2,7 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
-## Next
+## 1.14.1
 
 - Fixed: **Expedite mission end** on Instant no longer stops with an error on the last screen after a completed mission, which switched the mod off and could close the game.
 
