@@ -520,15 +520,19 @@ do
 	end
 
 	local function borderless()
-		local app, window = rawget(_G, "Application"), rawget(_G, "Window")
+		local app = rawget(_G, "Application")
 		if not (app and app.user_setting) then return false end
 		local ok, on = pcall(app.user_setting, "borderless_fullscreen")
-		if not (ok and on) then return false end
-		if window and window.is_fullscreen then
-			local got, full = pcall(window.is_fullscreen)
-			if got and full then return false end
-		end
-		return true
+		return ok and on and true or false
+	end
+
+	-- Window.is_fullscreen waits for the renderer: a whole frame at a capped frame rate (31 ms at 30 FPS,
+	-- measured in game, 2026-11-30). Asked only for a window with the frame still on.
+	local function fullscreen()
+		local window = rawget(_G, "Window")
+		if not (window and window.is_fullscreen) then return false end
+		local ok, full = pcall(window.is_fullscreen)
+		return ok and full and true or false
 	end
 
 	local function fix()
@@ -539,7 +543,7 @@ do
 		local style = w.user32.GetWindowLongW(hwnd, -16)
 		-- No style at all: the window is gone (the game made a new one); find it again next time.
 		if style == 0 then w.hwnd = nil return end
-		if w.bit.band(style, WS_BORDER) == 0 then return end
+		if w.bit.band(style, WS_BORDER) == 0 or fullscreen() then return end
 		w.user32.SetWindowLongW(hwnd, -16, w.bit.band(style, w.bit.bnot(WS_BORDER)))
 		local mi = w.ffi.new("QOL_MONITORINFO")
 		mi.cbSize = w.ffi.sizeof(mi)

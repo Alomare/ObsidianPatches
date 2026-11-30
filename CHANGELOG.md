@@ -2,6 +2,10 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
+## 1.14.2
+
+- Fixed: **Borderless white frame fix** no longer makes the game wait every 60 frames, up to a whole frame with the frame rate capped (about 31 ms at 30 FPS).
+
 ## 1.14.1
 
 - Fixed: **Expedite mission end** on Instant no longer stops with an error on the last screen after a completed mission, which switched the mod off and could close the game.
