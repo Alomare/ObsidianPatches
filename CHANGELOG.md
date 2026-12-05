@@ -2,6 +2,15 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
+## Next
+
+- Changed: The options now sit in five groups in Obsidian: Skips, Quality of Life, Window Fixes, Gameplay Fixes and Adaptations. The pause menu Mods page shows the same groups with Obsidian API 1.58.0 and newer.
+- New: **Left stick edge sprint**, off by default. For player 1 on a gamepad, pushing the left stick all the way sprints, and easing off stops the sprint.
+- New: **Right stick edge fire**, off by default. For player 1 on a gamepad, pushing the right stick all the way holds fire, on foot, in exosuits and at vehicle guns.
+- New: **One stick driving**, off by default. For player 1 on a gamepad, the left stick alone drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn.
+- New: **Stratagem codes on the left stick**, off by default. For player 1 on a gamepad, while the stratagem button is held, each flick of the left stick enters one arrow of the code.
+- New: **Sticky laser beams**, on by default. The beams of the LAS-16 Sickle and LAS-13 Trident now start at the barrel while the shooter moves. Before, they hung in the air where the shot left.
+
 ## 1.14.2
 
 - Fixed: **Borderless white frame fix** no longer makes the game wait every 60 frames, up to a whole frame with the frame rate capped (about 31 ms at 30 FPS).

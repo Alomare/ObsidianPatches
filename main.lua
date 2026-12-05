@@ -1,15 +1,18 @@
--- Obsidian Patches: small fixes for the game, each one an option in Obsidian. The four that change how
--- the game plays are also on the pause menu's Mods page (Obsidian API 1.16 and newer), bound to the same
--- options: a change there applies at once and reaches Obsidian's mod details. The other nine, fixes
--- for the game's own faults and screens to skip, are read at launch. Every
--- hook is always installed and checks its option each time, so a change from the page needs no restart.
+-- Obsidian Patches: small fixes for the game, each one an option in Obsidian, in five groups (Skips,
+-- Quality of Life, Window Fixes, Gameplay Fixes, Adaptations). The eight that change how the game plays
+-- are also on the pause menu's Mods page (Obsidian API 1.16 and newer), bound to the same options and
+-- under the same groups where the API has groups (1.58): a change there applies at once and reaches
+-- Obsidian's mod details. The other ten, fixes for faults of the game and screens to skip, are read
+-- at launch. Every hook is always installed and checks the option each time, so a change from the page
+-- needs no restart.
 local has_api, api = pcall(function() return obsidian.import("obsidian.api") end)
 if not has_api then api = nil end
 
 local on = {
 	skip_intro = false, skip_login = false, skip_war_briefs = false, skip_planet_scanning = false,
 	expedite_mission_end = "off", solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
-	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, borderless_fix = true,
+	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
+	edge_sprint = false, edge_fire = false, one_stick_drive = false, stick_stratagems = false,
 }
 for id in pairs(on) do
 	local ok, v = pcall(obsidian.settings.get, id)
@@ -17,9 +20,16 @@ for id in pairs(on) do
 end
 local changed = {}
 
+-- The groups of the pause menu page, as in obsidian.json (option_groups).
+local GROUPS = {
+	skips = { en = "Skips" },
+	quality_of_life = { en = "Quality of Life" },
+	adaptations = { en = "Adaptations" },
+}
+
 -- The pause menu rows, by language, as the options read in obsidian.json.
 local PAGE = {
-	{ id = "expedite_mission_end",
+	{ id = "expedite_mission_end", group = "skips",
 		label = { en = "Expedite mission end", fr = "Accélérer la fin de mission", es = "Agilizar el final de la misión", ["pt-BR"] = "Agilizar o fim da missão" },
 		info = { en = "Faster gives each results screen about a second. Instant skips to the last one. Rewards are saved either way.",
 			fr = "Plus rapide affiche chaque écran de résultats environ une seconde. Instantané passe au dernier. Les récompenses sont enregistrées dans les deux cas.",
@@ -30,27 +40,41 @@ local PAGE = {
 			{ id = "faster", label = { en = "Faster", fr = "Plus rapide", es = "Más rápido", ["pt-BR"] = "Mais rápido" } },
 			{ id = "instant", label = { en = "Instant", fr = "Instantané", es = "Instantáneo", ["pt-BR"] = "Instantâneo" } },
 		} },
-	{ id = "solo_pause",
+	{ id = "solo_pause", group = "quality_of_life",
 		label = { en = "Dynamic solo pause", fr = "Pause dynamique en solo", es = "Pausa dinámica en solitario", ["pt-BR"] = "Pausa dinâmica solo" },
 		info = { en = "With a single player in the mission, the pause menu freezes the game, even in a public or friends-only lobby. The game resumes as soon as someone joins.",
 			fr = "Avec un seul joueur dans la mission, le menu pause fige le jeu, même dans un lobby public ou réservé aux amis. Le jeu reprend dès que quelqu'un rejoint.",
 			es = "Con un solo jugador en la misión, el menú de pausa congela el juego, incluso en un lobby público o solo para amigos. El juego sigue en cuanto alguien se une.",
 			["pt-BR"] = "Com um único jogador na missão, o menu de pausa congela o jogo, mesmo num lobby público ou só para amigos. O jogo continua assim que alguém entra." } },
-	{ id = "aim_cursor",
+	{ id = "aim_cursor", group = "quality_of_life",
 		label = { en = "Aim cursor always visible", fr = "Curseur de visée toujours visible", es = "Cursor de apuntado siempre visible", ["pt-BR"] = "Cursor de mira sempre visível" },
 		info = { en = "On PC, the cursor keeps the aiming look at all times, instead of dimming between shots.",
 			fr = "Sur PC, le curseur garde toujours l'aspect de visée au lieu de s'estomper entre les tirs.",
 			es = "En PC, el cursor mantiene siempre el aspecto de apuntado en vez de atenuarse entre disparos.",
 			["pt-BR"] = "No PC, o cursor fica sempre com a aparência de mira, em vez de esmaecer entre os tiros." } },
-	{ id = "toggle_map",
+	{ id = "toggle_map", group = "quality_of_life",
 		label = { en = "Toggle minimap", fr = "Basculer la mini-carte", es = "Alternar minimapa", ["pt-BR"] = "Alternar minimapa" },
 		info = { en = "The map key opens the minimap and keeps it open until pressed again, instead of only while held.",
 			fr = "La touche de la carte ouvre la mini-carte et la garde ouverte jusqu'au prochain appui, au lieu de seulement pendant qu'elle est maintenue.",
 			es = "La tecla del mapa abre el minimapa y lo mantiene abierto hasta volver a pulsarla, en vez de solo mientras se mantiene pulsada.",
 			["pt-BR"] = "A tecla do mapa abre o minimapa e o mantém aberto até ser pressionada de novo, em vez de só enquanto está pressionada." } },
+	{ id = "edge_sprint", group = "adaptations",
+		label = { en = "Left stick edge sprint" },
+		info = { en = "For player 1 on a gamepad, the left stick pushed all the way sprints. Easing off stops the sprint." } },
+	{ id = "edge_fire", group = "adaptations",
+		label = { en = "Right stick edge fire" },
+		info = { en = "For player 1 on a gamepad, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+	{ id = "one_stick_drive", group = "adaptations",
+		label = { en = "One stick driving" },
+		info = { en = "For player 1 on a gamepad, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
+	{ id = "stick_stratagems", group = "adaptations",
+		label = { en = "Stratagem codes on the left stick" },
+		info = { en = "For player 1 on a gamepad, while the stratagem button is held, each flick of the left stick enters one arrow of the code." } },
 }
 
 -- Rows bound to options came with Obsidian API 1.16 (mod_settings.BINDS); an older one gets no page.
+-- Groups (page:group, a row that opens a page of rows) came with 1.58; before, the rows stand on the
+-- page in the same order.
 if api and api.mod_settings and api.mod_settings.BINDS then
 	local page = api.mod_settings.page("Obsidian Patches")
 	for _, row in ipairs(PAGE) do
@@ -60,7 +84,9 @@ if api and api.mod_settings and api.mod_settings.BINDS then
 				on[id] = v
 				if changed[id] then changed[id](v) end
 			end }
-		on[id] = row.choices and page:choice(id, opts) or page:toggle(id, opts)
+		local into = page
+		if row.group and type(page.group) == "function" then into = page:group(GROUPS[row.group]) end
+		on[id] = row.choices and into:choice(id, opts) or into:toggle(id, opts)
 	end
 end
 
@@ -590,6 +616,102 @@ do
 	end)
 end
 
+-- The LAS-16 Sickle and the LAS-13 Trident draw each shot as a particle effect (laser_effect_name:
+-- wep_laser_rifle_02_beam, wep_laser_shotgun_beam). BeamweaponComponent.update_slaves creates it when
+-- the weapon fires and keeps the id in laserbeam_particles, and the raycast callback of the shot
+-- (WeaponUtility.shoot_beam_callback) moves the effect to the hit and sets the effect's variables:
+-- "start" at the weapon's j_muzzle node as the ray came back, "end" at the hit. Neither weapon is
+-- continuous, and destroy_laserbeam_particles only destroys the beams of a continuous one: for these two
+-- it forgets the ids 0.04 s after the shot, and each beam plays out alone with the start where the
+-- barrel was. A Helldiver who moves while it fades leaves the beam hanging in the air. Here the start of
+-- each of these beams follows the j_muzzle node of the weapon that fired it, every frame while the
+-- effect plays, for up to BEAM_LIFE seconds. Slaves are every weapon this machine draws, so it holds for
+-- every Helldiver in the session, and only the drawing changes. Another mod that moves these beams does
+-- it by watching every World.set_particles_variable and keeps a start only near where the shot left, so
+-- the two would fight: with one running, this fix stays off for the launch and says so in the log,
+-- checked once, the first time the game updates the beam weapons.
+do
+	local BEAMS = { ["effects/generated/wep_laser_rifle_02_beam"] = true, ["effects/generated/wep_laser_shotgun_beam"] = true }
+	local OTHERS = { "mensk.sickle-laser-follow", "aisquad.ai-squad" }
+	local BEAM_LIFE = 1
+	local beams = {}
+	local muzzles = setmetatable({}, { __mode = "k" })
+	local other, broken = nil, false
+
+	local function running(id)
+		local ok, exports = pcall(obsidian.import, id)
+		if ok and exports ~= nil and exports ~= false then return true end
+		if type(obsidian.info) ~= "function" then return false end
+		local known, info = pcall(obsidian.info, id)
+		return known and info ~= nil
+	end
+
+	local function find_other()
+		for _, id in ipairs(OTHERS) do
+			if running(id) then
+				obsidian.log("sticky laser beams: off for this launch, " .. id .. " moves the laser beams")
+				return id
+			end
+		end
+		return false
+	end
+
+	local function muzzle(units, weapon)
+		local node = muzzles[weapon]
+		if node == nil then
+			node = units.has_node(weapon, "j_muzzle") and units.node(weapon, "j_muzzle") or false
+			muzzles[weapon] = node
+		end
+		return node and units.world_position(weapon, node) or nil
+	end
+
+	local function follow(self, slaves, dt)
+		-- A beam the weapon still lists is the shot of this frame or the one before: the time starts again.
+		for weapon, ctx in pairs(slaves) do
+			local st = type(ctx) == "table" and ctx.state or nil
+			if type(st) == "table" and BEAMS[st.laser_effect_name] and type(st.laserbeam_particles) == "table" then
+				for _, id in pairs(st.laserbeam_particles) do
+					local b = beams[id]
+					if not b then
+						b = {}
+						beams[id] = b
+					end
+					b.weapon, b.var, b.age = weapon, st.laserbeam_particle_start_variable, 0
+				end
+			end
+		end
+		if next(beams) == nil then return end
+		local world, units, worlds = self.world_proxy:get_world(), rawget(_G, "Unit"), rawget(_G, "World")
+		for id, b in pairs(beams) do
+			b.age = b.age + dt
+			local at = b.age <= BEAM_LIFE and b.var ~= nil and units.alive(b.weapon) and worlds.are_particles_playing(world, id)
+				and muzzle(units, b.weapon) or nil
+			if at then
+				worlds.set_particles_variable(world, id, b.var, at)
+			else
+				beams[id] = nil
+			end
+		end
+	end
+
+	obsidian.hook("BeamweaponComponent", "update_slaves", function(original, self, slaves, dt, ...)
+		local function pack(...) return { n = select("#", ...), ... } end
+		local r = pack(original(self, slaves, dt, ...))
+		if on.sticky_laser_beams and not broken and type(slaves) == "table" and type(dt) == "number" then
+			if other == nil then other = find_other() end
+			if not other then
+				local ok, err = pcall(follow, self, slaves, dt)
+				if not ok then
+					broken = true
+					beams = {}
+					obsidian.log("sticky laser beams: stopped after an error: " .. tostring(err))
+				end
+			end
+		end
+		return unpack(r, 1, r.n)
+	end)
+end
+
 -- The sprint state sends nothing to the upper-body (weapon) layer of the character's animation, so a
 -- sprint keeps whatever pose the state before it left there. Walking releases that layer as it starts
 -- (animation event no_animation), so a sprint out of a walk looks right. Standing still holds the idle
@@ -870,4 +992,275 @@ do
 			end)
 		end
 	end
+end
+
+-- Adaptations: a gamepad made easier on touch screens and handhelds, for player 1 of this machine on
+-- a gamepad only, never keyboard and mouse, other local players or bots. Each frame InputComponent.update_masters reads the
+-- controller of each local player (state.input_data, where move and aim are the two sticks as read,
+-- up the screen being +y) and sends the character the "input" command with state.output_table:
+-- movement and aim (the sticks turned into the world by CameraManager.follow_spin), sprint
+-- (sprint_pressed, a toggle on L3), fire, fire_auto and fire_amount (the trigger past 0.05 and past
+-- 0.9), throw_amount, map, stratagems (the stratagem button held) and stratagem_up, _down, _left and
+-- _right (the d-pad, for the frame of each press). The game fills every one of them again each frame.
+-- The adaptations add to that table on the way out; a vehicle reads the same table back from the
+-- input state of the driver.
+do
+	-- A stick counts as pushed all the way from EDGE_ON of a full tilt, and keeps counting down to
+	-- EDGE_OFF, so a thumb resting on the rim doesn't flicker between the two.
+	local EDGE_ON, EDGE_OFF = 0.95, 0.85
+	-- A flick: past FLICK_ON, then back under FLICK_OFF before the next one counts.
+	local FLICK_ON, FLICK_OFF = 0.7, 0.3
+	local ARROWS = { right = "stratagem_right", left = "stratagem_left", up = "stratagem_up", down = "stratagem_down" }
+	local held = setmetatable({}, { __mode = "k" })
+	local warned = {}
+
+	local function warn(what, err)
+		if warned[what] then return end
+		warned[what] = true
+		obsidian.log(what .. ": " .. tostring(err))
+	end
+
+	local function xy(v)
+		if v == nil then return 0, 0 end
+		return tonumber(v.x) or 0, tonumber(v.y) or 0
+	end
+
+	local function size(v)
+		local x, y = xy(v)
+		return math.sqrt(x * x + y * y)
+	end
+
+	local function edge(was, s) return s >= (was and EDGE_OFF or EDGE_ON) end
+
+	-- The input state of player 1 of this machine on a gamepad: the pad the game holds as the main one
+	-- (GameSettings.get_main_pad_number, the controls that logged in). nil for keyboard and mouse, for a
+	-- unit with no controller, and for every other pad: a second local player, or a bot of the Obsidian
+	-- API, which plays on a free pad nobody holds and gets input_data from the API each frame.
+	local function pad_input(unit)
+		local input = rawget(_G, "EntityAux").state_master(unit, "input")
+		if type(input) ~= "table" or input.pad_number == nil then return nil end
+		if input.pad_number == rawget(_G, "KEYBOARD_MOUSE_PAD_NUMBER") then return nil end
+		local settings = rawget(_G, "GameSettings")
+		if type(settings) ~= "table" or type(settings.get_main_pad_number) ~= "function" then return nil end
+		if input.pad_number ~= settings.get_main_pad_number() then return nil end
+		return input
+	end
+
+	-- The vehicle_info of a vehicle, upgrades included, as the input code reads it.
+	local function vehicle_info(vehicle)
+		local settings = rawget(_G, "LoadoutSettings").get_upgraded_settings(vehicle)
+		return type(settings) == "table" and type(settings.vehicle_info) == "table" and settings.vehicle_info or {}
+	end
+
+	-- How a ground vehicle drives, by the two ways of VehicleComponent.update_masters for vehicle_type
+	-- apc or bike: "tracks" for input_type tank, else "throttle". nil for an exosuit or a mounted turret.
+	local function drive_of(info)
+		if info.vehicle_type ~= "apc" and info.vehicle_type ~= "bike" then return nil end
+		return info.input_type == "tank" and "tracks" or "throttle"
+	end
+
+	-- Where the player sits: nothing on foot, else the vehicle_info of the vehicle and whether the seat
+	-- is the driver's (the first, which VehicleComponent reads).
+	local function seat(unit)
+		local aux, units = rawget(_G, "EntityAux"), rawget(_G, "Unit")
+		local character = aux.state(unit, "character")
+		local vehicle = type(character) == "table" and character.current_seat_unit or nil
+		if vehicle == nil or not units.alive(vehicle) then return nil end
+		local seats = aux.state(vehicle, "seat")
+		return vehicle_info(vehicle), type(seats) == "table" and type(seats.seated_units) == "table" and seats.seated_units[1] == unit
+	end
+
+	-- Fire from the right stick: on foot, in an exosuit, at a mounted turret or a vehicle gun. Not for
+	-- the driver of the APC, HAV or Hammer, whose trigger is the throttle, nor of the Bastion, whose right
+	-- stick is the right track, unless one stick driving frees that stick (the Bastion's trigger fires the
+	-- cannon, which belongs to the driver's seat).
+	local function fires(info, driver)
+		if info == nil or not driver then return true end
+		local drive = drive_of(info)
+		if drive == nil then return true end
+		return drive == "tracks" and on.one_stick_drive
+	end
+
+	local function adapt(unit, data)
+		local input = pad_input(unit)
+		-- The input of the frame only (output_table): the empty one the game sends on a reset stays.
+		if not input or data ~= input.output_table or type(input.input_data) ~= "table" then return end
+		local raw = input.input_data
+		local h = held[unit]
+		if not h then
+			h = { flick = true }
+			held[unit] = h
+		end
+		local info, driver = seat(unit)
+
+		-- CharacterStateWalk starts a sprint while input.sprint is set, and CharacterSubstateSprint ends it
+		-- once input.sprint goes, so the sprint stops as the stick leaves the rim. Not with the map open,
+		-- where the stick moves the map, nor with the stratagem button held, where it may enter a code.
+		h.sprint = on.edge_sprint and edge(h.sprint, size(raw.move))
+		if h.sprint and info == nil and not data.map and not data.stratagems then data.sprint, data.sprint_amount = true, 1 end
+
+		h.fire = on.edge_fire and edge(h.fire, size(raw.aim))
+		if h.fire and not data.map and fires(info, driver) then data.fire, data.fire_auto, data.fire_amount = true, true, 1 end
+
+		-- While the stratagem button is held, each flick of the left stick is one press of the arrow it
+		-- points to. The stick has to come back first, so a stick already pushed as the button goes down
+		-- enters nothing. On foot (CharacterStateStratagems, the downed one too) and in an exosuit
+		-- (ExosuitStateStratagems); the other vehicles take no stratagems.
+		if on.stick_stratagems and data.stratagems and (info == nil or info.vehicle_type == "exosuit") then
+			local s = size(raw.move)
+			if h.flick then
+				if s < FLICK_OFF then h.flick = false end
+			elseif s >= FLICK_ON then
+				h.flick = true
+				local x, y = xy(raw.move)
+				local arrow = math.abs(x) > math.abs(y) and (x > 0 and "right" or "left") or (y > 0 and "up" or "down")
+				data[ARROWS[arrow]] = true
+			end
+		else
+			h.flick = true
+		end
+	end
+
+	obsidian.hook("InputComponent", "queue_command_master", function(original, self, unit, component, command, data, ...)
+		if component == "character" and command == "input" and type(data) == "table"
+			and (on.edge_sprint or on.edge_fire or on.stick_stratagems) then
+			local ok, err = pcall(adapt, unit, data)
+			if not ok then warn("adaptations", err) end
+		end
+		return original(self, unit, component, command, data, ...)
+	end)
+
+	-- One stick driving. VehicleComponent.update_masters drives each vehicle this machine runs from the
+	-- input of the driver, read back from the input state of that player (output_table), in one of two
+	-- ways:
+	-- - throttle (vehicle_type apc or bike: the APC, the HAV, which is the APC with a cannon turret, and
+	--   the Hammer): fire_amount less throw_amount (the two triggers) is the throttle, and the left stick
+	--   across (the movement turned back by follow_spin, x) the turn, the other way while rolling back;
+	-- - tracks (input_type tank: the Bastion): the left stick up and down (the movement turned back, y) is
+	--   the left track, the right stick (the aim turned back, y) the right one. The speed is half the sum
+	--   of the two tracks, the turn half the difference.
+	-- For a driver on a gamepad the table changes while the vehicle reads it, and is put back right after,
+	-- so the character's input stays as the game made it. Throttle: the left stick up and down added to the
+	-- triggers, and the round range of the stick stretched to a square, so a diagonal gives full throttle
+	-- and full turn. Tracks: the left track the stick up plus across, the right one up less across, both
+	-- scaled down together to fit, and the turn the other way while pulling back, as the other vehicles
+	-- have it. The stick goes into the world by the turn between the stick as read and the movement as
+	-- sent, whatever made that turn (the top-down spin, or a camera mod's view), so the vehicle turns it
+	-- back the same way.
+	local NAMES = {
+		{ "gameobjects/gameobject_infantryvehicle_cannon", "HAV" }, { "gameobjects/gameobject_infantryvehicle", "APC" },
+		{ "gameobjects/gameobject_bike_01", "Hammer" }, { "gameobjects/gameobject_tankdestroyer_01", "Bastion" },
+	}
+	local named = setmetatable({}, { __mode = "k" })
+
+	local function name_of(vehicle)
+		local units = rawget(_G, "Unit")
+		for _, n in ipairs(NAMES) do
+			local ok, is = pcall(units.is_a, vehicle, n[1])
+			if ok and is then return n[2] end
+		end
+		return "vehicle"
+	end
+
+	local function square(x, y)
+		local m = math.max(math.abs(x), math.abs(y))
+		if m <= 0 then return 0, 0 end
+		local k = math.sqrt(x * x + y * y) / m
+		return math.max(-1, math.min(1, x * k)), math.max(-1, math.min(1, y * k))
+	end
+
+	local function tracks(x, y)
+		if y < 0 then x = -x end
+		local left, right = y + x, y - x
+		local n = math.max(1, math.abs(left), math.abs(right))
+		return left / n, right / n
+	end
+
+	-- Changes the output table of a driver for the vehicle; answers what to put back, or nil.
+	local function steer(out, raw, drive)
+		local mv = out.movement
+		if type(mv) ~= "table" or out.map then return nil end
+		local mx, my = xy(mv)
+		local m = math.sqrt(mx * mx + my * my)
+		local sx, sy = xy(type(raw) == "table" and raw.move or nil)
+		local s = math.sqrt(sx * sx + sy * sy)
+		-- The stick at the strength the game gave the movement, and the turn (cosine c, sine n) from the
+		-- stick into the world.
+		local x, y, c, n = 0, 0, 1, 0
+		if m > 1e-4 then
+			if s <= 1e-4 then return nil end
+			sx, sy = sx / s, sy / s
+			local ux, uy = mx / m, my / m
+			c, n = sx * ux + sy * uy, sx * uy - sy * ux
+			x, y = sx * m, sy * m
+		elseif drive == "throttle" then
+			return nil
+		end
+		local back = { out = out, mx = mv.x, my = mv.y, fire = out.fire_amount, throw = out.throw_amount }
+		if drive == "throttle" then
+			x, y = square(x, y)
+			mv.x, mv.y = c * x - n * y, n * x + c * y
+			out.fire_amount = math.max(tonumber(out.fire_amount) or 0, y)
+			out.throw_amount = math.max(tonumber(out.throw_amount) or 0, -y)
+		else
+			local left, right = tracks(x, y)
+			local aim = out.aim
+			if type(aim) ~= "table" then
+				aim = { x = 0, y = 0, z = 0 }
+				out.aim, back.made_aim = aim, true
+			end
+			back.aim, back.ax, back.ay = aim, aim.x, aim.y
+			mv.x, mv.y = -n * left, c * left
+			aim.x, aim.y = -n * right, c * right
+		end
+		return back
+	end
+
+	local function put_back(b)
+		local out = b.out
+		out.movement.x, out.movement.y = b.mx, b.my
+		out.fire_amount, out.throw_amount = b.fire, b.throw
+		if b.made_aim then
+			out.aim = nil
+		elseif b.aim then
+			b.aim.x, b.aim.y = b.ax, b.ay
+		end
+	end
+
+	local function drive_all(masters, backs)
+		local aux, units = rawget(_G, "EntityAux"), rawget(_G, "Unit")
+		for vehicle, ctx in pairs(masters) do
+			local st = type(ctx) == "table" and ctx.state or nil
+			local seats = type(st) == "table" and st.seat_state or nil
+			local driver = type(seats) == "table" and type(seats.seated_units) == "table" and seats.seated_units[1] or nil
+			if driver and units.alive(driver) and aux.owned(driver) then
+				local input = pad_input(driver)
+				local out = input and input.output_table
+				local drive = type(out) == "table" and drive_of(type(st.vehicle_info) == "table" and st.vehicle_info or vehicle_info(vehicle))
+				if drive then
+					local back = steer(out, input.input_data, drive)
+					if back then backs[#backs + 1] = back end
+					if not named[vehicle] then
+						named[vehicle] = true
+						obsidian.log("one stick driving: " .. name_of(vehicle) .. ", " .. drive)
+					end
+				end
+			end
+		end
+	end
+
+	obsidian.hook("VehicleComponent", "update_masters", function(original, self, masters, ...)
+		if not on.one_stick_drive or type(masters) ~= "table" then return original(self, masters, ...) end
+		local backs = {}
+		local ok, err = pcall(drive_all, masters, backs)
+		if not ok then warn("one stick driving", err) end
+		local function pack(...) return { n = select("#", ...), ... } end
+		local r = pack(pcall(original, self, masters, ...))
+		for i = #backs, 1, -1 do
+			local done, e = pcall(put_back, backs[i])
+			if not done then warn("one stick driving", e) end
+		end
+		if not r[1] then error(r[2], 0) end
+		return unpack(r, 2, r.n)
+	end)
 end
