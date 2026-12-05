@@ -7,11 +7,11 @@ New, changed or removed options, one line each, brief and direct. A release's se
 - Changed: The options now sit in five groups in Obsidian: Skips, Quality of Life, Window Fixes, Gameplay Fixes and Accessibility. The pause menu Mods page shows the same groups with Obsidian API 1.58.0 and newer, and now lists every option but **Skip intro** and **Skip login screen**, which act only at launch.
 - New: **Apply to all local players**, off by default. The Accessibility options apply to every local player on a gamepad instead of player 1 alone. Bots are left out.
 - New: **Left stick edge sprint**, off by default. On gamepads, pushing the left stick all the way sprints, and easing off stops the sprint.
-- New: **Right stick edge fire**, off by default. On gamepads, pushing the right stick all the way holds fire, on foot, in exosuits and at vehicle guns.
+- New: **Right stick edge fire**, off by default. On gamepads, pushing the right stick all the way holds fire, on foot and at vehicle guns. In exosuits, the Obsidian fires both autocannons, the Lumberer fires the flamethrower from 70% of a full tilt and the cannon at the edge, and the Patriot fires the minigun, plus one missile for each quick flick to the edge and back.
 - New: **One stick driving**, off by default. On gamepads, the left stick alone drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn.
 - New: **Right stick stratagems**, off by default. On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code.
 - New: **Sticky laser beams**, on by default. The beams of the LAS-16 Sickle and LAS-13 Trident now start at the barrel while the shooter moves. Before, they hung in the air where the shot left. With another mod that moves these beams loaded, the fix stays off.
-- New: **One Patriot missile per press**, off by default. In the Patriot exosuit, each press of the missile button fires one missile. Before, holding the button emptied the pod in about a second.
+- New: **Single-fire Patriot missile**, off by default. In the Patriot exosuit, each press of the missile button fires one missile. Before, holding the button emptied the pod in about a second.
 - Changed: **Borderless white frame fix** now stays off when another mod with a window fix of the same kind is loaded, so the two no longer change the window in turn.
 
 ## 1.14.2

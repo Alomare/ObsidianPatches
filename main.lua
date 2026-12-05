@@ -11,7 +11,7 @@ local on = {
 	skip_intro = false, skip_login = false, skip_war_briefs = false, skip_planet_scanning = false,
 	expedite_mission_end = "off", solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
 	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
-	one_missile_per_press = false, all_local_players = false, edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
+	single_fire_patriot_missile = false, all_local_players = false, edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
 }
 for id in pairs(on) do
 	local ok, v = pcall(obsidian.settings.get, id)
@@ -72,8 +72,8 @@ local PAGE = {
 	{ id = "sticky_laser_beams", group = "gameplay_fixes",
 		label = { en = "Sticky laser beams" },
 		info = { en = "The beams of the LAS-16 Sickle and LAS-13 Trident start at the barrel while the shooter moves, instead of hanging in the air where the shot left." } },
-	{ id = "one_missile_per_press", group = "gameplay_fixes",
-		label = { en = "One Patriot missile per press" },
+	{ id = "single_fire_patriot_missile", group = "gameplay_fixes",
+		label = { en = "Single-fire Patriot missile" },
 		info = { en = "In the Patriot exosuit, each press of the missile button fires one missile, instead of the whole pod while held." } },
 	{ id = "all_local_players", group = "accessibility",
 		label = { en = "Apply to all local players" },
@@ -83,7 +83,7 @@ local PAGE = {
 		info = { en = "On gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
 	{ id = "edge_fire", group = "accessibility",
 		label = { en = "Right stick edge fire" },
-		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, at vehicle guns, and in the Bastion with One stick driving on. In exosuits, the Obsidian fires both autocannons, the Lumberer fires the flamethrower from 70% of a full tilt and the cannon at the edge, and the Patriot fires the minigun, plus one missile for each quick flick to the edge and back." } },
 	{ id = "one_stick_drive", group = "accessibility",
 		label = { en = "One stick driving" },
 		info = { en = "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
@@ -1054,6 +1054,13 @@ do
 	local EDGE_ON, EDGE_OFF = 0.95, 0.85
 	-- A flick: past FLICK_ON, then back under FLICK_OFF before the next one counts.
 	local FLICK_ON, FLICK_OFF = 0.7, 0.3
+	-- The Lumberer's two bands of the right stick: the flamethrower from FLAME_ON (and down to FLAME_OFF
+	-- once burning) up to FLAME_TOP, the cannon from EDGE_ON (and down to FLAME_TOP once firing). Between
+	-- FLAME_TOP and EDGE_ON the weapon of the frame before goes on.
+	local FLAME_ON, FLAME_OFF, FLAME_TOP = 0.7, 0.65, 0.9
+	-- The Patriot's missile flick: the stick at the rim and back within FLICK_TIME seconds. A missile asked
+	-- for waits at most MISSILE_WAIT seconds for the pod (a reload, a cooldown).
+	local FLICK_TIME, MISSILE_WAIT = 0.25, 1
 	local ARROWS = { right = "stratagem_right", left = "stratagem_left", up = "stratagem_up", down = "stratagem_down" }
 	local held = setmetatable({}, { __mode = "k" })
 	local warned = {}
@@ -1075,6 +1082,13 @@ do
 	end
 
 	local function edge(was, s) return s >= (was and EDGE_OFF or EDGE_ON) end
+
+	-- Seconds since the game started (Application.time_since_launch), else the process clock.
+	local function now()
+		local app = rawget(_G, "Application")
+		if type(app) == "table" and type(app.time_since_launch) == "function" then return app.time_since_launch() end
+		return os.clock()
+	end
 
 	-- Whether the unit is a bot of the Obsidian API (bots.all, each one's unit while alive).
 	local function api_bot(unit)
@@ -1144,6 +1158,76 @@ do
 		return drive == "tracks" and on.one_stick_drive
 	end
 
+	-- The missiles left in the pod of a Patriot (exosuit_inventory num_grenades), or nil.
+	local function pod_left(vehicle)
+		local pod = rawget(_G, "EntityAux").state_master(vehicle, "exosuit_inventory")
+		return type(pod) == "table" and tonumber(pod.num_grenades) or nil
+	end
+
+	-- The exosuit by the weapons each trigger fires. The arms of the Obsidian and the Lumberer are
+	-- stationary weapons that StationaryWeaponComponent fires from the driver's input (output_table), each
+	-- by stationary_info.fire_input_field: the right arm by fire_auto (the right trigger), the left by
+	-- throw (the left trigger). The Patriot fires the minigun by fire (ExosuitStateDefault) and the
+	-- missiles by throw (has_grenade_launcher).
+	-- - Obsidian (mechsuit_02): an autocannon on each arm.
+	-- - Lumberer (mechsuit_03): the flamethrower on the right arm, the cannon on the left.
+	-- - Patriot (mechsuit_01): the minigun, and a pod of missiles.
+	local SUITS = { { "gameobjects/gameobject_mechsuit_02", "obsidian" }, { "gameobjects/gameobject_mechsuit_03", "lumberer" } }
+
+	local function suit_of(vehicle, info)
+		if info.has_grenade_launcher then return "patriot" end
+		local units = rawget(_G, "Unit")
+		for _, s in ipairs(SUITS) do
+			local ok, is = pcall(units.is_a, vehicle, s[1])
+			if ok and is then return s[2] end
+		end
+		return "exosuit"
+	end
+
+	local function hold_fire(data) data.fire, data.fire_auto, data.fire_amount = true, true, 1 end
+	local function hold_throw(data) data.throw, data.throw_amount = true, 1 end
+
+	-- The right stick in an exosuit, as Right stick edge fire has it for each one. aim is how far the stick
+	-- is pushed, 0 to 1.
+	local function exosuit_fire(h, suit, vehicle, aim, data)
+		if suit == "lumberer" then
+			local band = nil
+			if aim >= EDGE_ON or (h.band == "cannon" and aim >= FLAME_TOP) then
+				band = "cannon"
+			elseif aim > FLAME_TOP then
+				band = h.band == "flame" and "flame" or nil
+			elseif aim >= FLAME_ON or (h.band == "flame" and aim >= FLAME_OFF) then
+				band = "flame"
+			end
+			h.band = band
+			if band == "flame" then hold_fire(data) elseif band == "cannon" then hold_throw(data) end
+			return
+		end
+		if h.fire then
+			hold_fire(data)
+			if suit == "obsidian" then hold_throw(data) end
+		end
+		if suit ~= "patriot" then return end
+		-- The Patriot: the rim held fires the minigun; the stick at the rim and back within FLICK_TIME
+		-- asks for one missile, held on throw until the pod holds one fewer.
+		local t = now()
+		if h.fire then
+			h.rim_at = h.rim_at or t
+		elseif h.rim_at then
+			local left = pod_left(vehicle)
+			if t - h.rim_at <= FLICK_TIME and left and left > 0 then h.missile = { left = left, at = t } end
+			h.rim_at = nil
+		end
+		if h.missile then
+			local left = pod_left(vehicle)
+			if left == nil or left < h.missile.left or t - h.missile.at > MISSILE_WAIT then
+				h.missile = nil
+			else
+				hold_throw(data)
+			end
+		end
+	end
+
 	local function adapt(unit, data)
 		local input = pad_input(unit)
 		-- The input of the frame only (output_table): the empty one the game sends on a reset stays.
@@ -1154,7 +1238,7 @@ do
 			h = { flick = true }
 			held[unit] = h
 		end
-		local info, driver = seat(unit)
+		local info, driver, vehicle = seat(unit)
 
 		-- CharacterStateWalk starts a sprint while input.sprint is set, and CharacterSubstateSprint ends it
 		-- once input.sprint goes, so the sprint stops as the stick leaves the rim. Not with the map open,
@@ -1164,12 +1248,22 @@ do
 
 		-- Stratagems on the right stick: while the stratagem button is held, the stick enters the code.
 		local codes = on.right_stick_stratagems and data.stratagems and (info == nil or info.vehicle_type == "exosuit")
-		h.fire = on.edge_fire and edge(h.fire, size(raw.aim))
-		if h.fire and not data.map and not codes and fires(info, driver) then data.fire, data.fire_auto, data.fire_amount = true, true, 1 end
+		local aim = size(raw.aim)
+		h.fire = on.edge_fire and edge(h.fire, aim)
+		local suit = on.edge_fire and info and driver and info.vehicle_type == "exosuit" and suit_of(vehicle, info) or nil
+		if suit == nil or suit ~= h.suit then h.band, h.rim_at, h.missile = nil, nil, nil end
+		h.suit = suit
+		if not data.map and not codes then
+			if suit then
+				exosuit_fire(h, suit, vehicle, aim, data)
+			elseif h.fire and fires(info, driver) then
+				hold_fire(data)
+			end
+		end
 
 		-- While the stratagem button is held, each flick of the right stick is one press of the arrow it
-		-- points to. The left hand holds the button, so the thumb free for the code is the right one. The stick has to come back first, so a stick already pushed as the button goes down
-		-- enters nothing. On foot (CharacterStateStratagems, the downed one too) and in an exosuit
+		-- points to. The left hand holds the button, so the thumb free for the code is the right one. The
+		-- stick has to come back first, so a stick already pushed as the button goes down enters nothing. On foot (CharacterStateStratagems, the downed one too) and in an exosuit
 		-- (ExosuitStateStratagems); the other vehicles take no stratagems.
 		if codes then
 			local s = size(raw.aim)
@@ -1186,7 +1280,7 @@ do
 		end
 	end
 
-	-- One Patriot missile per press, for every player of this machine. ExosuitStateDefault launches a
+	-- Single-fire Patriot missile, for every player of this machine. ExosuitStateDefault launches a
 	-- missile (exosuit_inventory launch_grenade, 8 to a pod) on each frame the driver's input has throw set
 	-- (the missile button past 0.1), at most one each 0.15 s, so the button held empties the pod in about a
 	-- second. Only the Patriot has missiles (vehicle_info has_grenade_launcher). From the first frame of a
@@ -1200,8 +1294,7 @@ do
 			presses[unit] = nil
 			return
 		end
-		local pod = rawget(_G, "EntityAux").state_master(vehicle, "exosuit_inventory")
-		local left = type(pod) == "table" and tonumber(pod.num_grenades) or nil
+		local left = pod_left(vehicle)
 		if left == nil then return end
 		local press = presses[unit]
 		if not press then
@@ -1218,9 +1311,9 @@ do
 				local ok, err = pcall(adapt, unit, data)
 				if not ok then warn("adaptations", err) end
 			end
-			if on.one_missile_per_press then
+			if on.single_fire_patriot_missile then
 				local ok, err = pcall(one_missile, unit, data)
-				if not ok then warn("one missile per press", err) end
+				if not ok then warn("single-fire patriot missile", err) end
 			end
 		end
 		return original(self, unit, component, command, data, ...)
