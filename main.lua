@@ -579,12 +579,35 @@ do
 		obsidian.log(string.format("borderless fix: frame taken off the window, now %dx%d", m.right - m.left, m.bottom - m.top))
 	end
 
+	-- A mod with a window fix of the same kind, on by default, would change the same window style and
+	-- size once a second as this does: with it running, this fix stays off for the launch and says so in
+	-- the log, checked once, on the first check of the window.
+	local OTHERS = { "aisquad.ai-squad" }
+	local other = nil
+	local function find_other()
+		for _, id in ipairs(OTHERS) do
+			local ok, exports = pcall(obsidian.import, id)
+			local found = ok and exports ~= nil and exports ~= false
+			if not found and type(obsidian.info) == "function" then
+				local known, info = pcall(obsidian.info, id)
+				found = known and info ~= nil
+			end
+			if found then
+				obsidian.log("borderless fix: off for this launch, " .. id .. " fixes the window")
+				return id
+			end
+		end
+		return false
+	end
+
 	local wait = 0
 	obsidian.on_frame(function()
 		if not on.borderless_fix then return end
 		wait = wait - 1
 		if wait > 0 then return end
 		wait = 60
+		if other == nil then other = find_other() end
+		if other then return end
 		if borderless() then
 			local ok, err = pcall(fix)
 			if not ok then
