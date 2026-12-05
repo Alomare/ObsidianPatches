@@ -1,10 +1,9 @@
 -- Obsidian Patches: small fixes for the game, each one an option in Obsidian, in five groups (Skips,
--- Quality of Life, Window Fixes, Gameplay Fixes, Adaptations). The eight that change how the game plays
--- are also on the pause menu's Mods page (Obsidian API 1.16 and newer), bound to the same options and
--- under the same groups where the API has groups (1.58): a change there applies at once and reaches
--- Obsidian's mod details. The other ten, fixes for faults of the game and screens to skip, are read
--- at launch. Every hook is always installed and checks the option each time, so a change from the page
--- needs no restart.
+-- Quality of Life, Window Fixes, Gameplay Fixes, Accessibility). Every option but the two that act only
+-- at launch (Skip intro, Skip login screen) is also on the pause menu's Mods page (Obsidian API 1.16 and
+-- newer), bound to the same option and under the same group where the API has groups (1.58): a change
+-- there applies at once and reaches Obsidian's mod details. Every hook is always installed and checks
+-- the option each time, so a change from the page needs no restart.
 local has_api, api = pcall(function() return obsidian.import("obsidian.api") end)
 if not has_api then api = nil end
 
@@ -12,7 +11,7 @@ local on = {
 	skip_intro = false, skip_login = false, skip_war_briefs = false, skip_planet_scanning = false,
 	expedite_mission_end = "off", solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
 	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
-	edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
+	one_missile_per_press = false, all_local_players = false, edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
 }
 for id in pairs(on) do
 	local ok, v = pcall(obsidian.settings.get, id)
@@ -24,52 +23,73 @@ local changed = {}
 local GROUPS = {
 	skips = { en = "Skips" },
 	quality_of_life = { en = "Quality of Life" },
-	adaptations = { en = "Adaptations" },
+	window_fixes = { en = "Window Fixes" },
+	gameplay_fixes = { en = "Gameplay Fixes" },
+	accessibility = { en = "Accessibility" },
 }
 
--- The pause menu rows, by language, as the options read in obsidian.json.
+-- The pause menu rows, by language: every option of obsidian.json, in the same order and groups, but the
+-- two that act only at launch (skip_intro, skip_login). test_api.lua holds the two lists together.
 local PAGE = {
+	{ id = "skip_war_briefs", group = "skips",
+		label = { en = "Skip war briefs", ["pt-BR"] = "Pular resumos da guerra", ["zh-CN"] = "跳过战争简报", fr = "Passer les bilans de guerre", es = "Saltar los resúmenes de guerra", ru = "Пропустить сводки войны" },
+		info = { en = "Hides the war briefs on the ship and the galaxy map, at login and as the war moves. The end of a war still plays.", ["pt-BR"] = "Esconde os resumos da guerra na nave e no mapa galáctico, no login e quando a guerra avança. O fim de uma guerra continua aparecendo.", ["zh-CN"] = "隐藏飞船上和星系地图上的战争简报，包括登录时和战局变化时。战争结束的画面仍会播放。", fr = "Masque les bilans de guerre sur le vaisseau et sur la carte galactique, à la connexion et quand la guerre évolue. La fin d'une guerre reste affichée.", es = "Oculta los resúmenes de guerra en la nave y en el mapa galáctico, al iniciar sesión y cuando la guerra avanza. El final de una guerra se sigue mostrando.", ru = "Скрывает сводки войны на корабле и на карте галактики, при входе и по ходу войны. Конец войны по-прежнему показывается." } },
+	{ id = "skip_planet_scanning", group = "skips",
+		label = { en = "Skip planet scanning", ["pt-BR"] = "Pular varredura de planetas", ["zh-CN"] = "跳过行星扫描", fr = "Passer le balayage des planètes", es = "Saltar el escaneo de planetas", ru = "Пропустить сканирование планет" },
+		info = { en = "No planet discovery animation after a liberation or a new sector.", ["pt-BR"] = "Sem animação de descoberta de planetas após uma libertação ou um novo setor.", ["zh-CN"] = "解放行星或进入新星区后不显示行星发现动画。", fr = "Pas d'animation de découverte de planètes après une libération ou un nouveau secteur.", es = "Sin animación de descubrimiento de planetas tras una liberación o un sector nuevo.", ru = "Без анимации открытия планет после освобождения или нового сектора." } },
 	{ id = "expedite_mission_end", group = "skips",
-		label = { en = "Expedite mission end", fr = "Accélérer la fin de mission", es = "Agilizar el final de la misión", ["pt-BR"] = "Agilizar o fim da missão" },
-		info = { en = "Faster gives each results screen about a second. Instant skips to the last one. Rewards are saved either way.",
-			fr = "Plus rapide affiche chaque écran de résultats environ une seconde. Instantané passe au dernier. Les récompenses sont enregistrées dans les deux cas.",
-			es = "Más rápido deja cada pantalla de resultados cerca de un segundo. Instantáneo salta a la última. Las recompensas se guardan en ambos casos.",
-			["pt-BR"] = "Mais rápido deixa cada tela de resultados por cerca de um segundo. Instantâneo pula para a última. As recompensas são salvas nos dois casos." },
+		label = { en = "Expedite mission end", ["pt-BR"] = "Agilizar o fim da missão", ["zh-CN"] = "加快任务结算", fr = "Accélérer la fin de mission", es = "Agilizar el final de la misión", ru = "Ускорить конец миссии" },
+		info = { en = "Faster gives each results screen about a second. Instant skips to the last one. Rewards are saved either way.", ["pt-BR"] = "Mais rápido dá cerca de um segundo a cada tela de resultados. Instantâneo pula para a última. As recompensas são salvas nos dois casos.", ["zh-CN"] = "加快：每个结算画面约显示一秒。立即：跳到最后一个画面。两种方式都会保存奖励。", fr = "Plus rapide affiche chaque écran de résultats environ une seconde. Instantané passe au dernier. Les récompenses sont enregistrées dans les deux cas.", es = "Más rápido deja cada pantalla de resultados cerca de un segundo. Instantáneo salta a la última. Las recompensas se guardan en ambos casos.", ru = "Быстрее показывает каждый экран результатов около секунды. Мгновенно переходит сразу к последнему. Награды сохраняются в обоих случаях." },
 		choices = {
-			{ id = "off", label = { en = "Off", fr = "Désactivé", es = "Desactivado", ["pt-BR"] = "Desligado" } },
-			{ id = "faster", label = { en = "Faster", fr = "Plus rapide", es = "Más rápido", ["pt-BR"] = "Mais rápido" } },
-			{ id = "instant", label = { en = "Instant", fr = "Instantané", es = "Instantáneo", ["pt-BR"] = "Instantâneo" } },
+			{ id = "off", label = { en = "Off", ["pt-BR"] = "Desligado", ["zh-CN"] = "关闭", fr = "Désactivé", es = "Desactivado", ru = "Выкл." } },
+			{ id = "faster", label = { en = "Faster", ["pt-BR"] = "Mais rápido", ["zh-CN"] = "加快", fr = "Plus rapide", es = "Más rápido", ru = "Быстрее" } },
+			{ id = "instant", label = { en = "Instant", ["pt-BR"] = "Instantâneo", ["zh-CN"] = "立即", fr = "Instantané", es = "Instantáneo", ru = "Мгновенно" } },
 		} },
 	{ id = "solo_pause", group = "quality_of_life",
-		label = { en = "Dynamic solo pause", fr = "Pause dynamique en solo", es = "Pausa dinámica en solitario", ["pt-BR"] = "Pausa dinâmica solo" },
-		info = { en = "With a single player in the mission, the pause menu freezes the game, even in a public or friends-only lobby. The game resumes as soon as someone joins.",
-			fr = "Avec un seul joueur dans la mission, le menu pause fige le jeu, même dans un lobby public ou réservé aux amis. Le jeu reprend dès que quelqu'un rejoint.",
-			es = "Con un solo jugador en la misión, el menú de pausa congela el juego, incluso en un lobby público o solo para amigos. El juego sigue en cuanto alguien se une.",
-			["pt-BR"] = "Com um único jogador na missão, o menu de pausa congela o jogo, mesmo num lobby público ou só para amigos. O jogo continua assim que alguém entra." } },
+		label = { en = "Dynamic solo pause", ["pt-BR"] = "Pausa dinâmica solo", ["zh-CN"] = "单人动态暂停", fr = "Pause dynamique en solo", es = "Pausa dinámica en solitario", ru = "Динамическая пауза в одиночку" },
+		info = { en = "With a single player in the mission, the pause menu freezes the game, even in a public or friends-only lobby. The game resumes as soon as someone joins.", ["pt-BR"] = "Com um único jogador na missão, o menu de pausa congela o jogo, mesmo num lobby público ou só para amigos. O jogo continua assim que alguém entra.", ["zh-CN"] = "只有一名玩家在任务中时，暂停菜单会冻结游戏，即使大厅设为公开或仅限好友。一旦有人加入，游戏就会继续。", fr = "Avec un seul joueur dans la mission, le menu pause fige le jeu, même dans un lobby public ou réservé aux amis. Le jeu reprend dès que quelqu'un rejoint.", es = "Con un solo jugador en la misión, el menú de pausa congela el juego, incluso en un lobby público o solo para amigos. El juego sigue en cuanto alguien se une.", ru = "Когда в миссии один игрок, меню паузы останавливает игру, даже в публичном лобби или лобби только для друзей. Игра продолжается, как только кто-то присоединится." } },
 	{ id = "aim_cursor", group = "quality_of_life",
-		label = { en = "Aim cursor always visible", fr = "Curseur de visée toujours visible", es = "Cursor de apuntado siempre visible", ["pt-BR"] = "Cursor de mira sempre visível" },
-		info = { en = "On PC, the cursor keeps the aiming look at all times, instead of dimming between shots.",
-			fr = "Sur PC, le curseur garde toujours l'aspect de visée au lieu de s'estomper entre les tirs.",
-			es = "En PC, el cursor mantiene siempre el aspecto de apuntado en vez de atenuarse entre disparos.",
-			["pt-BR"] = "No PC, o cursor fica sempre com a aparência de mira, em vez de esmaecer entre os tiros." } },
+		label = { en = "Aim cursor always visible", ["pt-BR"] = "Cursor de mira sempre visível", ["zh-CN"] = "瞄准光标始终显示", fr = "Curseur de visée toujours visible", es = "Cursor de apuntado siempre visible", ru = "Прицел всегда виден" },
+		info = { en = "On PC, the cursor keeps the aiming look at all times, instead of dimming between shots.", ["pt-BR"] = "No PC, o cursor fica sempre com a aparência de mira, em vez de esmaecer entre os tiros.", ["zh-CN"] = "在 PC 上，光标始终保持瞄准样式，而不会在射击间隙变暗。", fr = "Sur PC, le curseur garde toujours l'aspect de visée au lieu de s'estomper entre les tirs.", es = "En PC, el cursor mantiene siempre el aspecto de apuntado en vez de atenuarse entre disparos.", ru = "На ПК курсор всегда выглядит как прицел, а не тускнеет между выстрелами." } },
 	{ id = "toggle_map", group = "quality_of_life",
-		label = { en = "Toggle minimap", fr = "Basculer la mini-carte", es = "Alternar minimapa", ["pt-BR"] = "Alternar minimapa" },
-		info = { en = "The map key opens the minimap and keeps it open until pressed again, instead of only while held.",
-			fr = "La touche de la carte ouvre la mini-carte et la garde ouverte jusqu'au prochain appui, au lieu de seulement pendant qu'elle est maintenue.",
-			es = "La tecla del mapa abre el minimapa y lo mantiene abierto hasta volver a pulsarla, en vez de solo mientras se mantiene pulsada.",
-			["pt-BR"] = "A tecla do mapa abre o minimapa e o mantém aberto até ser pressionada de novo, em vez de só enquanto está pressionada." } },
-	{ id = "edge_sprint", group = "adaptations",
+		label = { en = "Toggle minimap", ["pt-BR"] = "Alternar minimapa", ["zh-CN"] = "切换小地图", fr = "Basculer la mini-carte", es = "Alternar minimapa", ru = "Переключаемая миникарта" },
+		info = { en = "The map key opens the minimap and keeps it open until pressed again, instead of only while held.", ["pt-BR"] = "A tecla do mapa abre o minimapa e o mantém aberto até ser pressionada de novo, em vez de só enquanto está pressionada.", ["zh-CN"] = "地图键按一下打开小地图，再按一下才关闭，而不是只在按住时显示。", fr = "La touche de la carte ouvre la mini-carte et la garde ouverte jusqu'au prochain appui, au lieu de seulement pendant qu'elle est maintenue.", es = "La tecla del mapa abre el minimapa y lo mantiene abierto hasta volver a pulsarla, en vez de solo mientras se mantiene pulsada.", ru = "Клавиша карты открывает миникарту и держит её открытой до следующего нажатия, а не только пока клавиша зажата." } },
+	{ id = "widescreen", group = "window_fixes",
+		label = { en = "Widescreen fixes", ["pt-BR"] = "Correções para tela larga", ["zh-CN"] = "宽屏修正", fr = "Corrections grand écran", es = "Arreglos de pantalla ancha", ru = "Исправления для широких экранов" },
+		info = { en = "No black bars on screens wider than 16:9, dialogue boxes and galaxy map panels at the real edges of the screen, and the objective list halfway out toward the right edge.", ["pt-BR"] = "Sem barras pretas em telas mais largas que 16:9, caixas de diálogo e painéis do mapa galáctico nas bordas reais da tela, e a lista de objetivos no meio do caminho até a borda direita.", ["zh-CN"] = "在宽于 16:9 的屏幕上不显示黑边，对话框和银河地图面板位于屏幕真正的边缘，任务目标列表移到中间与右边缘之间的位置。", fr = "Pas de bandes noires sur les écrans plus larges que 16:9, les boîtes de dialogue et les panneaux de la carte galactique aux vrais bords de l'écran, et la liste des objectifs à mi-chemin du bord droit.", es = "Sin barras negras en pantallas más anchas que 16:9, los cuadros de diálogo y los paneles del mapa galáctico en los bordes reales de la pantalla, y la lista de objetivos a medio camino del borde derecho.", ru = "Без чёрных полос на экранах шире 16:9, окна диалогов и панели галактической карты у настоящих краёв экрана, а список целей на полпути к правому краю." } },
+	{ id = "borderless_fix", group = "window_fixes",
+		label = { en = "Borderless white frame fix", ["pt-BR"] = "Correção da moldura branca sem bordas", ["zh-CN"] = "无边框白框修正", fr = "Correction du cadre blanc en plein écran fenêtré", es = "Arreglo del marco blanco sin bordes", ru = "Исправление белой рамки в режиме без рамки" },
+		info = { en = "In borderless fullscreen, the thin white line around the screen goes, and the picture fills the whole screen.", ["pt-BR"] = "Em tela cheia sem bordas, a fina linha branca em volta da tela some, e a imagem preenche a tela inteira.", ["zh-CN"] = "在无边框全屏模式下，屏幕四周的细白线消失，画面填满整个屏幕。", fr = "En plein écran fenêtré, la fine ligne blanche autour de l'écran disparaît et l'image remplit tout l'écran.", es = "En pantalla completa sin bordes, la fina línea blanca alrededor de la pantalla desaparece y la imagen ocupa toda la pantalla.", ru = "В полноэкранном режиме без рамки тонкая белая линия по краям экрана исчезает, а изображение заполняет весь экран." } },
+	{ id = "recoil_fix", group = "gameplay_fixes",
+		label = { en = "Weapon recoil animation fix", ["pt-BR"] = "Correção da animação de recuo da arma", ["zh-CN"] = "武器后坐力动画修正", fr = "Correction de l'animation de recul de l'arme", es = "Arreglo de la animación de retroceso del arma", ru = "Исправление анимации отдачи оружия" },
+		info = { en = "Every weapon taken in hand plays the matching recoil animation, whatever was in hand before.", ["pt-BR"] = "Toda arma posta na mão faz a animação de recuo certa, seja qual for a arma que estava na mão antes.", ["zh-CN"] = "每把拿在手中的武器都会播放对应的后坐力动画，无论之前手中拿的是什么武器。", fr = "Chaque arme prise en main joue l'animation de recul qui lui correspond, quelle que soit l'arme tenue avant.", es = "Cada arma que se toma en la mano reproduce la animación de retroceso que le corresponde, sin importar el arma que había antes en la mano.", ru = "Каждое оружие, взятое в руки, проигрывает свою анимацию отдачи, что бы ни было в руках до этого." } },
+	{ id = "dive_sprint_fix", group = "gameplay_fixes",
+		label = { en = "Sprint pose fix", ["pt-BR"] = "Correção da pose de corrida", ["zh-CN"] = "冲刺姿势修正", fr = "Correction de la posture de sprint", es = "Arreglo de la postura de sprint", ru = "Исправление позы спринта" },
+		info = { en = "Sprinting right after getting up from a dive shows the normal running pose, instead of an upper body stuck until the sprint starts over.", ["pt-BR"] = "Correr logo depois de levantar de um mergulho mostra a pose normal de corrida, em vez do tronco travado até a corrida recomeçar.", ["zh-CN"] = "扑倒起身后立即冲刺时显示正常的奔跑姿势，而不是上半身卡住、直到重新冲刺才恢复。", fr = "Sprinter juste après s'être relevé d'un plongeon montre la posture de course normale, au lieu d'un buste figé jusqu'à la reprise du sprint.", es = "Esprintar justo después de levantarse de un salto muestra la postura normal de carrera, en vez del torso atascado hasta volver a esprintar.", ru = "Спринт сразу после того, как игрок встал из прыжка, показывает обычную позу бега, а не застывший торс до нового начала спринта." } },
+	{ id = "rumbler_echo_fix", group = "gameplay_fixes",
+		label = { en = "Rumbler echo fix", ["pt-BR"] = "Correção do eco do Rumbler", ["zh-CN"] = "Rumbler 回声修正", fr = "Correction de l'écho du Rumbler", es = "Arreglo del eco del Rumbler", ru = "Исправление эха Rumbler" },
+		info = { en = "A Rumbler burst plays the firing sound and flash once, without a second shot with no shell about a second later.", ["pt-BR"] = "Uma rajada do Rumbler toca o som e o clarão do disparo uma vez, sem um segundo disparo sem projétil cerca de um segundo depois.", ["zh-CN"] = "Rumbler 的一轮齐射只播放一次开火声音和闪光，大约一秒后不再出现没有炮弹的第二次射击。", fr = "Une salve du Rumbler joue le son et l'éclair de tir une seule fois, sans second tir sans obus environ une seconde plus tard.", es = "Una ráfaga del Rumbler reproduce el sonido y el destello del disparo una sola vez, sin un segundo disparo sin proyectil alrededor de un segundo después.", ru = "Залп Rumbler проигрывает звук и вспышку выстрела один раз, без второго выстрела без снаряда примерно через секунду." } },
+	{ id = "sticky_laser_beams", group = "gameplay_fixes",
+		label = { en = "Sticky laser beams" },
+		info = { en = "The beams of the LAS-16 Sickle and LAS-13 Trident start at the barrel while the shooter moves, instead of hanging in the air where the shot left." } },
+	{ id = "one_missile_per_press", group = "gameplay_fixes",
+		label = { en = "One Patriot missile per press" },
+		info = { en = "In the Patriot exosuit, each press of the missile button fires one missile, instead of the whole pod while held." } },
+	{ id = "all_local_players", group = "accessibility",
+		label = { en = "Apply to all local players" },
+		info = { en = "When on, the options below apply to every local player on a gamepad. When off, only to player 1." } },
+	{ id = "edge_sprint", group = "accessibility",
 		label = { en = "Left stick edge sprint" },
-		info = { en = "For local players on gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
-	{ id = "edge_fire", group = "adaptations",
+		info = { en = "On gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
+	{ id = "edge_fire", group = "accessibility",
 		label = { en = "Right stick edge fire" },
-		info = { en = "For local players on gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
-	{ id = "one_stick_drive", group = "adaptations",
+		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+	{ id = "one_stick_drive", group = "accessibility",
 		label = { en = "One stick driving" },
-		info = { en = "For local players on gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
-	{ id = "right_stick_stratagems", group = "adaptations",
+		info = { en = "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
+	{ id = "right_stick_stratagems", group = "accessibility",
 		label = { en = "Right stick stratagems" },
-		info = { en = "For local players on gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } },
+		info = { en = "On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } },
 }
 
 -- Rows bound to options came with Obsidian API 1.16 (mod_settings.BINDS); an older one gets no page.
@@ -1017,8 +1037,9 @@ do
 	end
 end
 
--- Adaptations: a gamepad made easier on touch screens and handhelds, for every player of this machine
--- at a gamepad, never keyboard and mouse or bots. Each frame InputComponent.update_masters reads the
+-- Accessibility: a gamepad made easier on touch screens and handhelds, for player 1 of this machine on
+-- a gamepad, or with all_local_players for every player of this machine at a gamepad; never keyboard and
+-- mouse or bots. Each frame InputComponent.update_masters reads the
 -- controller of each local player (state.input_data, where move and aim are the two sticks as read,
 -- up the screen being +y) and sends the character the "input" command with state.output_table:
 -- movement and aim (the sticks turned into the world by CameraManager.follow_spin), sprint
@@ -1064,14 +1085,21 @@ do
 		return false
 	end
 
-	-- The input state of a player of this machine at a gamepad: a pad with a controller connected
-	-- (PadManager.is_pad_active, the game's manager of the pads). nil for keyboard and mouse, for a unit
-	-- with no controller, and for bots: the bots of the Obsidian API, and those of other mods made the
-	-- same way, play on free pads with no controller and get input_data from the mod each frame.
+	-- The input state of a player of this machine at a gamepad. nil for keyboard and mouse and for a unit
+	-- with no controller. Player 1 is the pad the game holds as the main one (GameSettings.get_main_pad_number,
+	-- the controls that logged in). With all_local_players, any pad with a controller connected
+	-- (PadManager.is_pad_active, the game's manager of the pads), less bots: the bots of the Obsidian API,
+	-- and those of other mods made the same way, play on free pads with no controller and get input_data
+	-- from the mod each frame.
 	local function pad_input(unit)
 		local input = rawget(_G, "EntityAux").state_master(unit, "input")
 		if type(input) ~= "table" or input.pad_number == nil then return nil end
 		if input.pad_number == rawget(_G, "KEYBOARD_MOUSE_PAD_NUMBER") then return nil end
+		if not on.all_local_players then
+			local settings = rawget(_G, "GameSettings")
+			if type(settings) ~= "table" or type(settings.get_main_pad_number) ~= "function" then return nil end
+			return input.pad_number == settings.get_main_pad_number() and input or nil
+		end
 		local pads = rawget(_G, "PadManager")
 		if type(pads) ~= "table" or type(pads.is_pad_active) ~= "function" then return nil end
 		local ok, active = pcall(pads.is_pad_active, pads, input.pad_number)
@@ -1094,15 +1122,15 @@ do
 		return info.input_type == "tank" and "tracks" or "throttle"
 	end
 
-	-- Where the player sits: nothing on foot, else the vehicle_info of the vehicle and whether the seat
-	-- is the driver's (the first, which VehicleComponent reads).
+	-- Where the player sits: nothing on foot, else the vehicle_info of the vehicle, whether the seat is
+	-- the driver's (the first, which VehicleComponent reads), and the vehicle.
 	local function seat(unit)
 		local aux, units = rawget(_G, "EntityAux"), rawget(_G, "Unit")
 		local character = aux.state(unit, "character")
 		local vehicle = type(character) == "table" and character.current_seat_unit or nil
 		if vehicle == nil or not units.alive(vehicle) then return nil end
 		local seats = aux.state(vehicle, "seat")
-		return vehicle_info(vehicle), type(seats) == "table" and type(seats.seated_units) == "table" and seats.seated_units[1] == unit
+		return vehicle_info(vehicle), type(seats) == "table" and type(seats.seated_units) == "table" and seats.seated_units[1] == unit, vehicle
 	end
 
 	-- Fire from the right stick: on foot, in an exosuit, at a mounted turret or a vehicle gun. Not for
@@ -1158,11 +1186,42 @@ do
 		end
 	end
 
+	-- One Patriot missile per press, for every player of this machine. ExosuitStateDefault launches a
+	-- missile (exosuit_inventory launch_grenade, 8 to a pod) on each frame the driver's input has throw set
+	-- (the missile button past 0.1), at most one each 0.15 s, so the button held empties the pod in about a
+	-- second. Only the Patriot has missiles (vehicle_info has_grenade_launcher). From the first frame of a
+	-- press, throw stays as the game set it until the pod holds one missile fewer, and is then cleared
+	-- until the button is let go.
+	local presses = setmetatable({}, { __mode = "k" })
+
+	local function one_missile(unit, data)
+		local info, driver, vehicle = seat(unit)
+		if not (data.throw and info and driver and info.vehicle_type == "exosuit" and info.has_grenade_launcher) then
+			presses[unit] = nil
+			return
+		end
+		local pod = rawget(_G, "EntityAux").state_master(vehicle, "exosuit_inventory")
+		local left = type(pod) == "table" and tonumber(pod.num_grenades) or nil
+		if left == nil then return end
+		local press = presses[unit]
+		if not press then
+			presses[unit] = { left = left }
+		elseif press.fired or left < press.left then
+			press.fired = true
+			data.throw = false
+		end
+	end
+
 	obsidian.hook("InputComponent", "queue_command_master", function(original, self, unit, component, command, data, ...)
-		if component == "character" and command == "input" and type(data) == "table"
-			and (on.edge_sprint or on.edge_fire or on.right_stick_stratagems) then
-			local ok, err = pcall(adapt, unit, data)
-			if not ok then warn("adaptations", err) end
+		if component == "character" and command == "input" and type(data) == "table" then
+			if on.edge_sprint or on.edge_fire or on.right_stick_stratagems then
+				local ok, err = pcall(adapt, unit, data)
+				if not ok then warn("adaptations", err) end
+			end
+			if on.one_missile_per_press then
+				local ok, err = pcall(one_missile, unit, data)
+				if not ok then warn("one missile per press", err) end
+			end
 		end
 		return original(self, unit, component, command, data, ...)
 	end)

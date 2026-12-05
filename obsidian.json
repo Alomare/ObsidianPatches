@@ -21,7 +21,7 @@
     { "id": "quality_of_life", "label": { "en": "Quality of Life" } },
     { "id": "window_fixes", "label": { "en": "Window Fixes" } },
     { "id": "gameplay_fixes", "label": { "en": "Gameplay Fixes" } },
-    { "id": "adaptations", "label": { "en": "Adaptations" } }
+    { "id": "accessibility", "label": { "en": "Accessibility" } }
   ],
   "options": [
     { "id": "skip_intro", "type": "toggle", "default": true, "group": "skips",
@@ -77,17 +77,23 @@
     { "id": "sticky_laser_beams", "type": "toggle", "default": true, "group": "gameplay_fixes",
       "label": { "en": "Sticky laser beams" },
       "description": { "en": "The beams of the LAS-16 Sickle and LAS-13 Trident start at the barrel while the shooter moves, instead of hanging in the air where the shot left." } },
-    { "id": "edge_sprint", "type": "toggle", "default": false, "group": "adaptations",
+    { "id": "one_missile_per_press", "type": "toggle", "default": false, "group": "gameplay_fixes",
+      "label": { "en": "One Patriot missile per press" },
+      "description": { "en": "In the Patriot exosuit, each press of the missile button fires one missile, instead of the whole pod while held." } },
+    { "id": "all_local_players", "type": "toggle", "default": false, "group": "accessibility",
+      "label": { "en": "Apply to all local players" },
+      "description": { "en": "When on, the options below apply to every local player on a gamepad. When off, only to player 1." } },
+    { "id": "edge_sprint", "type": "toggle", "default": false, "group": "accessibility",
       "label": { "en": "Left stick edge sprint" },
-      "description": { "en": "For local players on gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
-    { "id": "edge_fire", "type": "toggle", "default": false, "group": "adaptations",
+      "description": { "en": "On gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
+    { "id": "edge_fire", "type": "toggle", "default": false, "group": "accessibility",
       "label": { "en": "Right stick edge fire" },
-      "description": { "en": "For local players on gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
-    { "id": "one_stick_drive", "type": "toggle", "default": false, "group": "adaptations",
+      "description": { "en": "On gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+    { "id": "one_stick_drive", "type": "toggle", "default": false, "group": "accessibility",
       "label": { "en": "One stick driving" },
-      "description": { "en": "For local players on gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
-    { "id": "right_stick_stratagems", "type": "toggle", "default": false, "group": "adaptations",
+      "description": { "en": "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
+    { "id": "right_stick_stratagems", "type": "toggle", "default": false, "group": "accessibility",
       "label": { "en": "Right stick stratagems" },
-      "description": { "en": "For local players on gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } }
+      "description": { "en": "On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } }
   ]
 }
