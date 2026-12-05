@@ -12,7 +12,7 @@ local on = {
 	skip_intro = false, skip_login = false, skip_war_briefs = false, skip_planet_scanning = false,
 	expedite_mission_end = "off", solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
 	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
-	edge_sprint = false, edge_fire = false, one_stick_drive = false, stick_stratagems = false,
+	edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
 }
 for id in pairs(on) do
 	local ok, v = pcall(obsidian.settings.get, id)
@@ -60,16 +60,16 @@ local PAGE = {
 			["pt-BR"] = "A tecla do mapa abre o minimapa e o mantém aberto até ser pressionada de novo, em vez de só enquanto está pressionada." } },
 	{ id = "edge_sprint", group = "adaptations",
 		label = { en = "Left stick edge sprint" },
-		info = { en = "For player 1 on a gamepad, the left stick pushed all the way sprints. Easing off stops the sprint." } },
+		info = { en = "For local players on gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
 	{ id = "edge_fire", group = "adaptations",
 		label = { en = "Right stick edge fire" },
-		info = { en = "For player 1 on a gamepad, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+		info = { en = "For local players on gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
 	{ id = "one_stick_drive", group = "adaptations",
 		label = { en = "One stick driving" },
-		info = { en = "For player 1 on a gamepad, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
-	{ id = "stick_stratagems", group = "adaptations",
-		label = { en = "Stratagem codes on the left stick" },
-		info = { en = "For player 1 on a gamepad, while the stratagem button is held, each flick of the left stick enters one arrow of the code." } },
+		info = { en = "For local players on gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
+	{ id = "right_stick_stratagems", group = "adaptations",
+		label = { en = "Right stick stratagems" },
+		info = { en = "For local players on gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } },
 }
 
 -- Rows bound to options came with Obsidian API 1.16 (mod_settings.BINDS); an older one gets no page.
@@ -1017,8 +1017,8 @@ do
 	end
 end
 
--- Adaptations: a gamepad made easier on touch screens and handhelds, for player 1 of this machine on
--- a gamepad only, never keyboard and mouse, other local players or bots. Each frame InputComponent.update_masters reads the
+-- Adaptations: a gamepad made easier on touch screens and handhelds, for every player of this machine
+-- at a gamepad, never keyboard and mouse or bots. Each frame InputComponent.update_masters reads the
 -- controller of each local player (state.input_data, where move and aim are the two sticks as read,
 -- up the screen being +y) and sends the character the "input" command with state.output_table:
 -- movement and aim (the sticks turned into the world by CameraManager.follow_spin), sprint
@@ -1055,17 +1055,29 @@ do
 
 	local function edge(was, s) return s >= (was and EDGE_OFF or EDGE_ON) end
 
-	-- The input state of player 1 of this machine on a gamepad: the pad the game holds as the main one
-	-- (GameSettings.get_main_pad_number, the controls that logged in). nil for keyboard and mouse, for a
-	-- unit with no controller, and for every other pad: a second local player, or a bot of the Obsidian
-	-- API, which plays on a free pad nobody holds and gets input_data from the API each frame.
+	-- Whether the unit is a bot of the Obsidian API (bots.all, each one's unit while alive).
+	local function api_bot(unit)
+		if not (api and api.bots and type(api.bots.all) == "function") then return false end
+		for _, b in ipairs(api.bots.all()) do
+			if b:unit() == unit then return true end
+		end
+		return false
+	end
+
+	-- The input state of a player of this machine at a gamepad: a pad with a controller connected
+	-- (PadManager.is_pad_active, the game's manager of the pads). nil for keyboard and mouse, for a unit
+	-- with no controller, and for bots: the bots of the Obsidian API, and those of other mods made the
+	-- same way, play on free pads with no controller and get input_data from the mod each frame.
 	local function pad_input(unit)
 		local input = rawget(_G, "EntityAux").state_master(unit, "input")
 		if type(input) ~= "table" or input.pad_number == nil then return nil end
 		if input.pad_number == rawget(_G, "KEYBOARD_MOUSE_PAD_NUMBER") then return nil end
-		local settings = rawget(_G, "GameSettings")
-		if type(settings) ~= "table" or type(settings.get_main_pad_number) ~= "function" then return nil end
-		if input.pad_number ~= settings.get_main_pad_number() then return nil end
+		local pads = rawget(_G, "PadManager")
+		if type(pads) ~= "table" or type(pads.is_pad_active) ~= "function" then return nil end
+		local ok, active = pcall(pads.is_pad_active, pads, input.pad_number)
+		if not (ok and active) then return nil end
+		local checked, bot = pcall(api_bot, unit)
+		if checked and bot then return nil end
 		return input
 	end
 
@@ -1122,20 +1134,22 @@ do
 		h.sprint = on.edge_sprint and edge(h.sprint, size(raw.move))
 		if h.sprint and info == nil and not data.map and not data.stratagems then data.sprint, data.sprint_amount = true, 1 end
 
+		-- Stratagems on the right stick: while the stratagem button is held, the stick enters the code.
+		local codes = on.right_stick_stratagems and data.stratagems and (info == nil or info.vehicle_type == "exosuit")
 		h.fire = on.edge_fire and edge(h.fire, size(raw.aim))
-		if h.fire and not data.map and fires(info, driver) then data.fire, data.fire_auto, data.fire_amount = true, true, 1 end
+		if h.fire and not data.map and not codes and fires(info, driver) then data.fire, data.fire_auto, data.fire_amount = true, true, 1 end
 
-		-- While the stratagem button is held, each flick of the left stick is one press of the arrow it
-		-- points to. The stick has to come back first, so a stick already pushed as the button goes down
+		-- While the stratagem button is held, each flick of the right stick is one press of the arrow it
+		-- points to. The left hand holds the button, so the thumb free for the code is the right one. The stick has to come back first, so a stick already pushed as the button goes down
 		-- enters nothing. On foot (CharacterStateStratagems, the downed one too) and in an exosuit
 		-- (ExosuitStateStratagems); the other vehicles take no stratagems.
-		if on.stick_stratagems and data.stratagems and (info == nil or info.vehicle_type == "exosuit") then
-			local s = size(raw.move)
+		if codes then
+			local s = size(raw.aim)
 			if h.flick then
 				if s < FLICK_OFF then h.flick = false end
 			elseif s >= FLICK_ON then
 				h.flick = true
-				local x, y = xy(raw.move)
+				local x, y = xy(raw.aim)
 				local arrow = math.abs(x) > math.abs(y) and (x > 0 and "right" or "left") or (y > 0 and "up" or "down")
 				data[ARROWS[arrow]] = true
 			end
@@ -1146,7 +1160,7 @@ do
 
 	obsidian.hook("InputComponent", "queue_command_master", function(original, self, unit, component, command, data, ...)
 		if component == "character" and command == "input" and type(data) == "table"
-			and (on.edge_sprint or on.edge_fire or on.stick_stratagems) then
+			and (on.edge_sprint or on.edge_fire or on.right_stick_stratagems) then
 			local ok, err = pcall(adapt, unit, data)
 			if not ok then warn("adaptations", err) end
 		end

@@ -79,15 +79,15 @@
       "description": { "en": "The beams of the LAS-16 Sickle and LAS-13 Trident start at the barrel while the shooter moves, instead of hanging in the air where the shot left." } },
     { "id": "edge_sprint", "type": "toggle", "default": false, "group": "adaptations",
       "label": { "en": "Left stick edge sprint" },
-      "description": { "en": "For player 1 on a gamepad, the left stick pushed all the way sprints. Easing off stops the sprint." } },
+      "description": { "en": "For local players on gamepads, the left stick pushed all the way sprints. Easing off stops the sprint." } },
     { "id": "edge_fire", "type": "toggle", "default": false, "group": "adaptations",
       "label": { "en": "Right stick edge fire" },
-      "description": { "en": "For player 1 on a gamepad, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
+      "description": { "en": "For local players on gamepads, the right stick pushed all the way holds fire: on foot, in exosuits, at vehicle guns, and in the Bastion with One stick driving on." } },
     { "id": "one_stick_drive", "type": "toggle", "default": false, "group": "adaptations",
       "label": { "en": "One stick driving" },
-      "description": { "en": "For player 1 on a gamepad, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
-    { "id": "stick_stratagems", "type": "toggle", "default": false, "group": "adaptations",
-      "label": { "en": "Stratagem codes on the left stick" },
-      "description": { "en": "For player 1 on a gamepad, while the stratagem button is held, each flick of the left stick enters one arrow of the code." } }
+      "description": { "en": "For local players on gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn." } },
+    { "id": "right_stick_stratagems", "type": "toggle", "default": false, "group": "adaptations",
+      "label": { "en": "Right stick stratagems" },
+      "description": { "en": "For local players on gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code." } }
   ]
 }
