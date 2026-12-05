@@ -2,7 +2,7 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
-## Next
+## 1.15.0
 
 - Changed: The options now sit in five groups in Obsidian: Skips, Quality of Life, Window Fixes, Gameplay Fixes and Accessibility. The pause menu Mods page shows the same groups with Obsidian API 1.58.0 and newer, and now lists every option but **Skip intro** and **Skip login screen**, which act only at launch.
 - New: **Apply to all local players**, off by default. The Accessibility options apply to every local player on a gamepad instead of player 1 alone. Bots are left out.
