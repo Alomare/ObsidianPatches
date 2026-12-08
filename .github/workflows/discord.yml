@@ -21,5 +21,6 @@ jobs:
       username: Obsidian
       avatar: https://raw.githubusercontent.com/Alomare/ObsidianLauncher/main/assets/discord-avatar.png
       footer: Obsidian Kit
+      color: "549FE3"
     secrets:
       webhook: ${{ secrets.DISCORD_KIT_WEBHOOK }}
