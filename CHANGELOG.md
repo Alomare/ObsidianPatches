@@ -2,16 +2,16 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
-## Next
+## 1.16.0
 
-- Changed: Split **Expedite mission end** into **Auto-skip mission end** and **Manually skip mission end**. Choices made for the old option were not carried over.
+- Changed: Split **Expedite mission end** into **Auto-skip mission end** and **Manually skip mission end**. Choices made for the old option were not carried over. Results screens no longer go faster by default, where before **Faster** was the default; **Manually skip mission end** is on by default instead.
 - New: **Auto-skip mission end**, off by default. **2 second phases** gives each results screen about two seconds, where **Faster** gave about one. **Instant** skips to the last screen, as before.
 - New: **Manually skip mission end**, on by default. Pressing interact (E) or dive (Space), or the matching gamepad buttons, ends the current results screen at once.
-- Changed: **One stick driving** now drives ahead when the stick is pushed to either side, so turning no longer needs the stick pushed up as well. Pulling the stick down still reverses.
+- Changed: **One stick driving** now drives ahead with the stick pushed anywhere in the upper half and reverses with it anywhere in the lower half, as hard as it is pushed. Before, sideways pushes only turned, so accelerating or reversing while turning needed the stick pushed up or down as well.
 - Changed: **One stick driving** drifted off course when Eyes of Liberty was on. Now it holds the course the stick points to.
 - Changed: **Right stick edge fire** stopped sprinting on the ship, where nothing can be fired. Now it does nothing on the ship, and stays off while Eyes of Liberty steers the view.
 - Changed: **Right stick stratagems** now stays off while Eyes of Liberty steers the view, since the right stick turns the view there.
-- New: **Face button stratagems**, off by default. On gamepads, while the stratagem button is held, Y or Triangle enters up, A or Cross down, X or Square left and B or Circle right.
+- New: **Face button stratagems**, off by default. On gamepads, while the stratagem button is held, Y or Triangle enters up, A or Cross down, X or Square left and B or Circle right. Meanwhile those buttons do not dive, interact, melee or switch weapons.
 - New: **Reload when empty**, off by default. **Full Empty** reloads the weapon in hand once the magazine runs out. **One Round** reloads guns that keep a round in the chamber with one round left. An interrupted reload is not tried again.
 
 ## 1.15.0
