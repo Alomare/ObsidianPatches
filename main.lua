@@ -9,7 +9,7 @@ if not has_api then api = nil end
 
 local on = {
 	skip_intro = false, skip_login = false, skip_war_briefs = false, skip_planet_scanning = false,
-	expedite_mission_end = "off", solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
+	auto_skip_mission_end = "off", manual_skip_mission_end = true, solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
 	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
 	single_fire_patriot_missile = false, all_local_players = false, edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
 }
@@ -37,14 +37,17 @@ local PAGE = {
 	{ id = "skip_planet_scanning", group = "skips",
 		label = { en = "Skip planet scanning", ["pt-BR"] = "Pular varredura de planetas", ["zh-CN"] = "跳过行星扫描", fr = "Passer le balayage des planètes", es = "Saltar el escaneo de planetas", ru = "Пропустить сканирование планет" },
 		info = { en = "No planet discovery animation after a liberation or a new sector.", ["pt-BR"] = "Sem animação de descoberta de planetas após uma libertação ou um novo setor.", ["zh-CN"] = "解放行星或进入新星区后不显示行星发现动画。", fr = "Pas d'animation de découverte de planètes après une libération ou un nouveau secteur.", es = "Sin animación de descubrimiento de planetas tras una liberación o un sector nuevo.", ru = "Без анимации открытия планет после освобождения или нового сектора." } },
-	{ id = "expedite_mission_end", group = "skips",
-		label = { en = "Expedite mission end", ["pt-BR"] = "Agilizar o fim da missão", ["zh-CN"] = "加快任务结算", fr = "Accélérer la fin de mission", es = "Agilizar el final de la misión", ru = "Ускорить конец миссии" },
-		info = { en = "Faster gives each results screen about a second. Instant skips to the last one. Rewards are saved either way.", ["pt-BR"] = "Mais rápido dá cerca de um segundo a cada tela de resultados. Instantâneo pula para a última. As recompensas são salvas nos dois casos.", ["zh-CN"] = "加快：每个结算画面约显示一秒。立即：跳到最后一个画面。两种方式都会保存奖励。", fr = "Plus rapide affiche chaque écran de résultats environ une seconde. Instantané passe au dernier. Les récompenses sont enregistrées dans les deux cas.", es = "Más rápido deja cada pantalla de resultados cerca de un segundo. Instantáneo salta a la última. Las recompensas se guardan en ambos casos.", ru = "Быстрее показывает каждый экран результатов около секунды. Мгновенно переходит сразу к последнему. Награды сохраняются в обоих случаях." },
+	{ id = "auto_skip_mission_end", group = "skips",
+		label = { en = "Auto-skip mission end", ["pt-BR"] = "Pular fim da missão automaticamente", ["zh-CN"] = "自动跳过任务结算", fr = "Passer la fin de mission automatiquement", es = "Saltar el final de la misión automáticamente", ru = "Автопропуск конца миссии" },
+		info = { en = "2 second phases gives each results screen about two seconds. Instant skips to the last one. Rewards are saved either way.", ["pt-BR"] = "Fases de 2 segundos dá cerca de dois segundos a cada tela de resultados. Instantâneo pula para a última. As recompensas são salvas nos dois casos.", ["zh-CN"] = "每阶段 2 秒：每个结算画面约显示两秒。立即：跳到最后一个画面。两种方式都会保存奖励。", fr = "Étapes de 2 secondes affiche chaque écran de résultats environ deux secondes. Instantané passe au dernier. Les récompenses sont enregistrées dans les deux cas.", es = "Fases de 2 segundos deja cada pantalla de resultados unos dos segundos. Instantáneo salta a la última. Las recompensas se guardan en ambos casos.", ru = "Этапы по 2 секунды показывают каждый экран результатов около двух секунд. Мгновенно переходит сразу к последнему. Награды сохраняются в обоих случаях." },
 		choices = {
 			{ id = "off", label = { en = "Off", ["pt-BR"] = "Desligado", ["zh-CN"] = "关闭", fr = "Désactivé", es = "Desactivado", ru = "Выкл." } },
-			{ id = "faster", label = { en = "Faster", ["pt-BR"] = "Mais rápido", ["zh-CN"] = "加快", fr = "Plus rapide", es = "Más rápido", ru = "Быстрее" } },
+			{ id = "phases", label = { en = "2 second phases", ["pt-BR"] = "Fases de 2 segundos", ["zh-CN"] = "每阶段 2 秒", fr = "Étapes de 2 secondes", es = "Fases de 2 segundos", ru = "Этапы по 2 секунды" } },
 			{ id = "instant", label = { en = "Instant", ["pt-BR"] = "Instantâneo", ["zh-CN"] = "立即", fr = "Instantané", es = "Instantáneo", ru = "Мгновенно" } },
 		} },
+	{ id = "manual_skip_mission_end", group = "skips",
+		label = { en = "Manually skip mission end", ["pt-BR"] = "Pular fim da missão manualmente", ["zh-CN"] = "手动跳过任务结算", fr = "Passer la fin de mission manuellement", es = "Saltar el final de la misión manualmente", ru = "Ручной пропуск конца миссии" },
+		info = { en = "Pressing interact (E) or dive (Space) ends the current results screen at once, on keyboards and gamepads. Rewards are saved either way.", ["pt-BR"] = "Apertar interagir (E) ou mergulhar (Espaço) encerra na hora a tela de resultados atual, no teclado e no controle. As recompensas são salvas mesmo assim.", ["zh-CN"] = "按交互键（E）或扑倒键（空格）立即结束当前结算画面，键盘和手柄均可。奖励照常保存。", fr = "Appuyer sur interagir (E) ou plonger (Espace) termine aussitôt l'écran de résultats en cours, au clavier comme à la manette. Les récompenses sont tout de même enregistrées.", es = "Pulsar interactuar (E) o lanzarse (Espacio) termina al momento la pantalla de resultados actual, con teclado o mando. Las recompensas se guardan igualmente.", ru = "Нажатие взаимодействия (E) или прыжка (пробел) сразу завершает текущий экран результатов, на клавиатуре и геймпаде. Награды всё равно сохраняются." } },
 	{ id = "solo_pause", group = "quality_of_life",
 		label = { en = "Dynamic solo pause", ["pt-BR"] = "Pausa dinâmica solo", ["zh-CN"] = "单人动态暂停", fr = "Pause dynamique en solo", es = "Pausa dinámica en solitario", ru = "Динамическая пауза в одиночку" },
 		info = { en = "With a single player in the mission, the pause menu freezes the game, even in a public or friends-only lobby. The game resumes as soon as someone joins.", ["pt-BR"] = "Com um único jogador na missão, o menu de pausa congela o jogo, mesmo num lobby público ou só para amigos. O jogo continua assim que alguém entra.", ["zh-CN"] = "只有一名玩家在任务中时，暂停菜单会冻结游戏，即使大厅设为公开或仅限好友。一旦有人加入，游戏就会继续。", fr = "Avec un seul joueur dans la mission, le menu pause fige le jeu, même dans un lobby public ou réservé aux amis. Le jeu reprend dès que quelqu'un rejoint.", es = "Con un solo jugador en la misión, el menú de pausa congela el juego, incluso en un lobby público o solo para amigos. El juego sigue en cuanto alguien se une.", ru = "Когда в миссии один игрок, меню паузы останавливает игру, даже в публичном лобби или лобби только для друзей. Игра продолжается, как только кто-то присоединится." } },
@@ -923,9 +926,11 @@ end
 -- for data writes the save and Done calls save_stats, so both always run at full length; the
 -- screens between them only show results. Three screens wait until every player presses
 -- continue, and this player's presses are made for them (other players still press their own).
--- Instant goes from waiting for data straight to Done, as the game's own debug skip does.
--- Faster runs each result screen in about a second: steps listed in sub_state_states are timed
--- to fit, and a screen still showing after that runs ever faster until it ends.
+-- Auto-skip, Instant: from waiting for data straight to Done, as the game's own debug skip does.
+-- Auto-skip, 2 second phases: each result screen runs in about two seconds: steps listed in
+-- sub_state_states are timed to fit, and a screen still showing after that runs ever faster until
+-- it ends. Manual skip: interact or dive (StateMissionEnd.handle_input reads the same interfaces)
+-- runs the screen at full speed to the end, and presses continue on the screens that wait for it.
 do
 	local SHOWN = {
 		"MissionEndStateMissionResult", "MissionEndStateMissionScore", "MissionEndStateGenocideResults",
@@ -939,8 +944,12 @@ do
 		MissionEndStatePrePlanetPause = "is_ready_planet",
 		MissionEndStateDone = "is_ready",
 	}
-	local PHASE = 1
-	local phase = { elapsed = 0, speed = 1, pressed = false }
+	local PHASE = 2
+	-- A skip press counts this long after a screen starts, so one press never skips two screens.
+	local SETTLE = 0.25
+	local TOP = 1000
+	local phase = { elapsed = 0, speed = 1, pressed = false, skip = false }
+	local held = {}
 
 	local function current(self)
 		for name in pairs(READY) do
@@ -950,15 +959,14 @@ do
 
 	-- Instant presses for all three screens at once: a host still showing one of them waits for
 	-- this player's press there.
-	local function press(self)
-		local expedite = on.expedite_mission_end
+	local function press(self, all)
 		local name = current(self)
 		if not name or phase.pressed then return end
 		phase.pressed = true
 		for _, p in ipairs(self.players or {}) do
 			local go = p.player_go
 			if go and go:owned() then
-				if expedite == "instant" then
+				if all then
 					for _, flag in pairs(READY) do go:set(flag, true) end
 				else
 					go:set(READY[name], true)
@@ -989,14 +997,15 @@ do
 	end
 
 	obsidian.hook("StateMissionEnd", "change_state", function(original, self, sub, ...)
-		local expedite = on.expedite_mission_end
-		if expedite ~= "faster" and expedite ~= "instant" then return original(self, sub, ...) end
+		local auto = on.auto_skip_mission_end
+		phase.elapsed, phase.pressed, phase.speed, phase.skip = 0, false, 1, false
+		if auto ~= "phases" and auto ~= "instant" then return original(self, sub, ...) end
 		local done = rawget(_G, "MissionEndStateDone")
-		if expedite == "instant" and done and sub ~= nil and sub ~= done and sub ~= rawget(_G, "MissionEndStateWaitingForData") then
+		if auto == "instant" and done and sub ~= nil and sub ~= done and sub ~= rawget(_G, "MissionEndStateWaitingForData") then
 			sub = done
-			obsidian.log("expedite mission end: results skipped")
+			obsidian.log("auto-skip mission end: results skipped")
 		end
-		if expedite == "instant" and done and sub == done then
+		if auto == "instant" and done and sub == done then
 			pcall(stamp_point, self)
 			-- Done draws the stars of a completed mission from the count that only the skipped
 			-- MissionScore on_enter sets (objectives, extraction, deaths: three in every mission
@@ -1005,7 +1014,7 @@ do
 		end
 		local steps = self.sub_state_states
 		local r = { original(self, sub, ...) }
-		phase.elapsed, phase.pressed, phase.speed = 0, false, 2
+		phase.speed = 2
 		if self.sub_state_states ~= steps and type(self.sub_state_states) == "table" then
 			local total = 0
 			for _, step in ipairs(self.sub_state_states) do
@@ -1013,27 +1022,69 @@ do
 			end
 			phase.speed = math.max(1, total / PHASE)
 		end
-		if expedite == "instant" then press(self) end
+		if auto == "instant" then press(self, true) end
 		return unpack(r)
 	end)
 
-	do
-		obsidian.hook("StateMissionEnd", "update", function(original, self, dt, ...)
-			if on.expedite_mission_end == "faster" and type(dt) == "number" then
-				phase.elapsed = phase.elapsed + dt
-				if phase.elapsed > PHASE then
-					phase.speed = math.min(phase.speed * 1.25, 1000)
-					press(self)
+	-- The skip keys of the players of this machine: interact (E, or the pad button for it) on the
+	-- frame it is pressed, dive (Space, or the pad button for it) on the frame it goes down. The
+	-- interfaces are the ones the game reads continue from, so rebinds count.
+	local function skip_pressed(self)
+		local im, pm = rawget(_G, "InputManager"), rawget(_G, "PadManager")
+		local kbm = rawget(_G, "KEYBOARD_MOUSE_PAD_NUMBER")
+		local any = false
+		for i, p in ipairs(self.players or {}) do
+			local go = p.player_go
+			if go and go:owned() then
+				local out
+				if p.pad_number == kbm then
+					if im and self.input_interface_name_keyboard_mouse then
+						out = im:get_interface_output(rawget(_G, "KEYBOARD_MOUSE_USER_NAME"), self.input_interface_name_keyboard_mouse)
+					end
+				elseif pm and self.input_interface_name and p.pad_number ~= nil then
+					out = pm:get_inputs(self.input_interface_name, p.pad_number)
+				end
+				if type(out) == "table" then
+					local dive = out.dodge_button and out.dodge_button ~= 0 or false
+					if out.interact or (dive and not held[i]) then any = true end
+					held[i] = dive
 				end
 			end
+		end
+		return any
+	end
+
+	obsidian.hook("StateMissionEnd", "handle_input", function(original, self, inputs, ...)
+		local r = { original(self, inputs, ...) }
+		if on.manual_skip_mission_end and inputs then
+			local ok, pressed = pcall(skip_pressed, self)
+			local name = self.current_state
+			local waiting = name ~= nil and name == rawget(_G, "MissionEndStateWaitingForData")
+			if ok and pressed and not phase.skip and not waiting and phase.elapsed >= SETTLE then
+				phase.skip = true
+				phase.speed = TOP
+				press(self)
+				obsidian.log("manual skip mission end: screen skipped")
+			end
+		end
+		return unpack(r)
+	end)
+
+	obsidian.hook("StateMissionEnd", "update", function(original, self, dt, ...)
+		if type(dt) == "number" then
+			phase.elapsed = phase.elapsed + dt
+			if on.auto_skip_mission_end == "phases" and not phase.skip and phase.elapsed > PHASE then
+				phase.speed = math.min(phase.speed * 1.25, TOP)
+				press(self)
+			end
+		end
+		return original(self, dt, ...)
+	end)
+	for _, name in ipairs(SHOWN) do
+		obsidian.hook(name, "update", function(original, self, dt, ...)
+			if type(dt) == "number" and (phase.skip or on.auto_skip_mission_end == "phases") then dt = dt * phase.speed end
 			return original(self, dt, ...)
 		end)
-		for _, name in ipairs(SHOWN) do
-			obsidian.hook(name, "update", function(original, self, dt, ...)
-				if on.expedite_mission_end == "faster" and type(dt) == "number" then dt = dt * phase.speed end
-				return original(self, dt, ...)
-			end)
-		end
 	end
 end
 
