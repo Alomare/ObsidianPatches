@@ -89,7 +89,7 @@ local PAGE = {
 		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, at vehicle guns, and in the Bastion with One stick driving on. In exosuits, the Obsidian fires both autocannons, the Lumberer fires the flamethrower from 70% of a full tilt and the cannon at the edge, and the Patriot fires the minigun, plus one missile for each quick flick to the edge and back.", ["pt-BR"] = "No controle, o analógico direito empurrado até o fim mantém o tiro: a pé, nas armas de veículos e no Bastion com Direção com um analógico ligada. Nos exotrajes, o Obsidian dispara os dois canhões automáticos, o Lumberer dispara o lança-chamas a partir de 70% da inclinação e o canhão na borda, e o Patriot dispara a metralhadora giratória, mais um míssil a cada toque rápido até a borda e de volta.", ["zh-CN"] = "使用手柄时，将右摇杆推到底即持续开火：步行时、在载具武器上，以及开启单摇杆驾驶时的 Bastion 中。外骨骼中，Obsidian 同时发射两门自动炮，Lumberer 在推动 70% 起喷射火焰、推到底时开炮，Patriot 发射转管机枪，每次快速推到底再回弹则额外发射一枚导弹。", fr = "À la manette, le stick droit poussé à fond maintient le tir : à pied, aux armes des véhicules, et dans le Bastion avec Conduite à un stick activée. Dans les exosquelettes, l'Obsidian tire avec ses deux canons automatiques, le Lumberer tire au lance-flammes dès 70 % d'inclinaison et au canon au bord, et le Patriot tire à la minigun, plus un missile à chaque aller-retour rapide jusqu'au bord.", es = "Con mando, el stick derecho empujado del todo mantiene el disparo: a pie, en las armas de vehículos y en el Bastion con Conducción con un stick activada. En los exotrajes, el Obsidian dispara los dos cañones automáticos, el Lumberer dispara el lanzallamas desde el 70 % de inclinación y el cañón en el borde, y el Patriot dispara la minigun, más un misil por cada toque rápido hasta el borde y de vuelta.", ru = "На геймпаде правый стик, отклонённый до упора, держит огонь: пешком, у орудий техники и в Bastion при включённом Вождении одним стиком. В экзоскелетах Obsidian стреляет из обеих автопушек, Lumberer стреляет из огнемёта с 70 % наклона и из пушки у края, а Patriot стреляет из минигана и выпускает ракету при каждом быстром рывке до края и обратно." } },
 	{ id = "one_stick_drive", group = "accessibility",
 		label = { en = "One stick driving", ["pt-BR"] = "Direção com um analógico", ["zh-CN"] = "单摇杆驾驶", fr = "Conduite à un stick", es = "Conducción con un stick", ru = "Вождение одним стиком" },
-		info = { en = "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up and down to accelerate and reverse, left and right to turn.", ["pt-BR"] = "No controle, o analógico esquerdo dirige o APC, o HAV, a Hammer e o Bastion: para cima e para baixo acelera e dá ré, para os lados vira.", ["zh-CN"] = "使用手柄时，左摇杆驾驶 APC、HAV、Hammer 和 Bastion：上下加速和倒车，左右转向。", fr = "À la manette, le stick gauche conduit l'APC, le HAV, la Hammer et le Bastion : haut et bas pour accélérer et reculer, gauche et droite pour tourner.", es = "Con mando, el stick izquierdo conduce el APC, el HAV, la Hammer y el Bastion: arriba y abajo para acelerar y retroceder, izquierda y derecha para girar.", ru = "На геймпаде левый стик ведёт APC, HAV, Hammer и Bastion: вверх и вниз для разгона и заднего хода, влево и вправо для поворота." } },
+		info = { en = "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up or to either side drives ahead, down reverses, and left and right turn.", ["pt-BR"] = "No controle, o analógico esquerdo dirige o APC, o HAV, a Hammer e o Bastion: para cima ou para os lados anda para a frente, para baixo dá ré, e esquerda e direita viram.", ["zh-CN"] = "使用手柄时，左摇杆驾驶 APC、HAV、Hammer 和 Bastion：向上或向两侧推动前进，向下倒车，左右推动转向。", fr = "À la manette, le stick gauche conduit l'APC, le HAV, la Hammer et le Bastion : vers le haut ou sur les côtés pour avancer, vers le bas pour reculer, et gauche et droite pour tourner.", es = "Con mando, el stick izquierdo conduce el APC, el HAV, la Hammer y el Bastion: hacia arriba o a los lados para avanzar, hacia abajo para retroceder, e izquierda y derecha para girar.", ru = "На геймпаде левый стик ведёт APC, HAV, Hammer и Bastion: вверх или в стороны для движения вперёд, вниз для заднего хода, а влево и вправо для поворота." } },
 	{ id = "right_stick_stratagems", group = "accessibility",
 		label = { en = "Right stick stratagems", ["pt-BR"] = "Estratagemas no analógico direito", ["zh-CN"] = "右摇杆输入战略配备", fr = "Stratagèmes au stick droit", es = "Estratagemas con el stick derecho", ru = "Стратагемы правым стиком" },
 		info = { en = "On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code.", ["pt-BR"] = "No controle, com o botão de estratagemas pressionado, cada toque do analógico direito insere uma seta do código.", ["zh-CN"] = "使用手柄时，按住战略配备键期间，右摇杆每拨动一次输入代码的一个箭头。", fr = "À la manette, tant que le bouton des stratagèmes est maintenu, chaque coup de stick droit entre une flèche du code.", es = "Con mando, mientras se mantiene el botón de estratagemas, cada toque del stick derecho introduce una flecha del código.", ru = "На геймпаде, пока зажата кнопка стратагем, каждый рывок правого стика вводит одну стрелку кода." } },
@@ -1380,11 +1380,12 @@ do
 	--   the left track, the right stick (the aim turned back, y) the right one. The speed is half the sum
 	--   of the two tracks, the turn half the difference.
 	-- For a driver on a gamepad the table changes while the vehicle reads it, and is put back right after,
-	-- so the character's input stays as the game made it. Throttle: the left stick up and down added to the
-	-- triggers, and the round range of the stick stretched to a square, so a diagonal gives full throttle
-	-- and full turn. Tracks: the left track the stick up plus across, the right one up less across, both
-	-- scaled down together to fit, and the turn the other way while pulling back, as the other vehicles
-	-- have it. The stick goes into the world by the turn between the stick as read and the movement as
+	-- so the character's input stays as the game made it. The stick drives ahead wherever it points but the
+	-- bottom (more than REVERSE across below level), as hard as it is pushed, so pushing across turns on
+	-- the move; the bottom drives back. Throttle: that drive added to the triggers, and the round range of
+	-- the stick stretched to a square, so a diagonal gives full throttle and full turn. Tracks: the left
+	-- track the drive plus across, the right one the drive less across, both scaled down together to fit,
+	-- and the turn the other way while pulling back, as the other vehicles have it. The stick goes into the world by the turn between the stick as read and the movement as
 	-- sent, whatever made that turn (the top-down spin, or a camera mod's view), so the vehicle turns it
 	-- back the same way.
 	local NAMES = {
@@ -1409,7 +1410,17 @@ do
 		return math.max(-1, math.min(1, x * k)), math.max(-1, math.min(1, y * k))
 	end
 
+	-- The stick counts as pulled back below this share of across under level (about 22 degrees).
+	local REVERSE = 0.4
+
+	-- How far ahead (or back, below zero) the stick drives.
+	local function forward(x, y)
+		if y < -REVERSE * math.abs(x) then return y end
+		return math.max(y, math.abs(x))
+	end
+
 	local function tracks(x, y)
+		y = forward(x, y)
 		if y < 0 then x = -x end
 		local left, right = y + x, y - x
 		local n = math.max(1, math.abs(left), math.abs(right))
@@ -1440,8 +1451,9 @@ do
 		if drive == "throttle" then
 			x, y = square(x, y)
 			mv.x, mv.y = c * x - n * y, n * x + c * y
-			out.fire_amount = math.max(tonumber(out.fire_amount) or 0, y)
-			out.throw_amount = math.max(tonumber(out.throw_amount) or 0, -y)
+			local ahead = forward(x, y)
+			out.fire_amount = math.max(tonumber(out.fire_amount) or 0, ahead)
+			out.throw_amount = math.max(tonumber(out.throw_amount) or 0, -ahead)
 		else
 			local left, right = tracks(x, y)
 			local aim = out.aim
