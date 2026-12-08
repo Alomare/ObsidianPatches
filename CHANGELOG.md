@@ -2,6 +2,13 @@
 
 New, changed or removed options, one line each, brief and direct. A release's section becomes its release notes.
 
+## Next
+
+- Changed: Split **Expedite mission end** into **Auto-skip mission end** and **Manually skip mission end**. Choices made for the old option were not carried over.
+- New: **Auto-skip mission end**, off by default. **2 second phases** gives each results screen about two seconds, where **Faster** gave about one. **Instant** skips to the last screen, as before.
+- New: **Manually skip mission end**, on by default. Pressing interact (E) or dive (Space), or the matching gamepad buttons, ends the current results screen at once.
+- Changed: **One stick driving** now drives ahead when the stick is pushed to either side, so turning no longer needs the stick pushed up as well. Pulling the stick down still reverses.
+
 ## 1.15.0
 
 - Changed: The options now sit in five groups in Obsidian: Skips, Quality of Life, Window Fixes, Gameplay Fixes and Accessibility. The pause menu Mods page shows the same groups with Obsidian API 1.58.0 and newer, and now lists every option but **Skip intro** and **Skip login screen**, which act only at launch.
