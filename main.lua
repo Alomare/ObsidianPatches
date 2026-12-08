@@ -12,6 +12,7 @@ local on = {
 	auto_skip_mission_end = "off", manual_skip_mission_end = true, solo_pause = true, aim_cursor = false, toggle_map = false, widescreen = true,
 	recoil_fix = true, dive_sprint_fix = true, rumbler_echo_fix = true, sticky_laser_beams = true, borderless_fix = true,
 	single_fire_patriot_missile = false, all_local_players = false, edge_sprint = false, edge_fire = false, one_stick_drive = false, right_stick_stratagems = false,
+	face_button_stratagems = false, reload_when_empty = "off",
 }
 for id in pairs(on) do
 	local ok, v = pcall(obsidian.settings.get, id)
@@ -86,13 +87,24 @@ local PAGE = {
 		info = { en = "On gamepads, the left stick pushed all the way sprints. Easing off stops the sprint.", ["pt-BR"] = "No controle, o analógico esquerdo empurrado até o fim faz correr. Soltar um pouco para a corrida.", ["zh-CN"] = "使用手柄时，将左摇杆推到底即可冲刺。稍微松开即停止冲刺。", fr = "À la manette, le stick gauche poussé à fond fait sprinter. Relâcher un peu arrête le sprint.", es = "Con mando, el stick izquierdo empujado del todo hace sprint. Aflojarlo detiene el sprint.", ru = "На геймпаде левый стик, отклонённый до упора, включает бег. Если ослабить нажим, бег прекращается." } },
 	{ id = "edge_fire", group = "accessibility",
 		label = { en = "Right stick edge fire", ["pt-BR"] = "Tiro na borda do analógico direito", ["zh-CN"] = "右摇杆推到底开火", fr = "Tir au bord du stick droit", es = "Disparo al borde del stick derecho", ru = "Огонь правым стиком до упора" },
-		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, at vehicle guns, and in the Bastion with One stick driving on. In exosuits, the Obsidian fires both autocannons, the Lumberer fires the flamethrower from 70% of a full tilt and the cannon at the edge, and the Patriot fires the minigun, plus one missile for each quick flick to the edge and back.", ["pt-BR"] = "No controle, o analógico direito empurrado até o fim mantém o tiro: a pé, nas armas de veículos e no Bastion com Direção com um analógico ligada. Nos exotrajes, o Obsidian dispara os dois canhões automáticos, o Lumberer dispara o lança-chamas a partir de 70% da inclinação e o canhão na borda, e o Patriot dispara a metralhadora giratória, mais um míssil a cada toque rápido até a borda e de volta.", ["zh-CN"] = "使用手柄时，将右摇杆推到底即持续开火：步行时、在载具武器上，以及开启单摇杆驾驶时的 Bastion 中。外骨骼中，Obsidian 同时发射两门自动炮，Lumberer 在推动 70% 起喷射火焰、推到底时开炮，Patriot 发射转管机枪，每次快速推到底再回弹则额外发射一枚导弹。", fr = "À la manette, le stick droit poussé à fond maintient le tir : à pied, aux armes des véhicules, et dans le Bastion avec Conduite à un stick activée. Dans les exosquelettes, l'Obsidian tire avec ses deux canons automatiques, le Lumberer tire au lance-flammes dès 70 % d'inclinaison et au canon au bord, et le Patriot tire à la minigun, plus un missile à chaque aller-retour rapide jusqu'au bord.", es = "Con mando, el stick derecho empujado del todo mantiene el disparo: a pie, en las armas de vehículos y en el Bastion con Conducción con un stick activada. En los exotrajes, el Obsidian dispara los dos cañones automáticos, el Lumberer dispara el lanzallamas desde el 70 % de inclinación y el cañón en el borde, y el Patriot dispara la minigun, más un misil por cada toque rápido hasta el borde y de vuelta.", ru = "На геймпаде правый стик, отклонённый до упора, держит огонь: пешком, у орудий техники и в Bastion при включённом Вождении одним стиком. В экзоскелетах Obsidian стреляет из обеих автопушек, Lumberer стреляет из огнемёта с 70 % наклона и из пушки у края, а Patriot стреляет из минигана и выпускает ракету при каждом быстром рывке до края и обратно." } },
+		info = { en = "On gamepads, the right stick pushed all the way holds fire: on foot, at vehicle guns, and in the Bastion with One stick driving on. In exosuits, the Obsidian fires both autocannons, the Lumberer fires the flamethrower from 70% of a full tilt and the cannon at the edge, and the Patriot fires the minigun, plus one missile for each quick flick to the edge and back. Off on the ship, and while Eyes of Liberty steers the view.", ["pt-BR"] = "No controle, o analógico direito empurrado até o fim mantém o tiro: a pé, nas armas de veículos e no Bastion com Direção com um analógico ligada. Nos exotrajes, o Obsidian dispara os dois canhões automáticos, o Lumberer dispara o lança-chamas a partir de 70% da inclinação e o canhão na borda, e o Patriot dispara a metralhadora giratória, mais um míssil a cada toque rápido até a borda e de volta. Desligado na nave e enquanto o Eyes of Liberty controla a câmera.", ["zh-CN"] = "使用手柄时，将右摇杆推到底即持续开火：步行时、在载具武器上，以及开启单摇杆驾驶时的 Bastion 中。外骨骼中，Obsidian 同时发射两门自动炮，Lumberer 在推动 70% 起喷射火焰、推到底时开炮，Patriot 发射转管机枪，每次快速推到底再回弹则额外发射一枚导弹。在飞船上以及 Eyes of Liberty 控制视角时不生效。", fr = "À la manette, le stick droit poussé à fond maintient le tir : à pied, aux armes des véhicules, et dans le Bastion avec Conduite à un stick activée. Dans les exosquelettes, l'Obsidian tire avec ses deux canons automatiques, le Lumberer tire au lance-flammes dès 70 % d'inclinaison et au canon au bord, et le Patriot tire à la minigun, plus un missile à chaque aller-retour rapide jusqu'au bord. Inactif sur le vaisseau et quand Eyes of Liberty dirige la vue.", es = "Con mando, el stick derecho empujado del todo mantiene el disparo: a pie, en las armas de vehículos y en el Bastion con Conducción con un stick activada. En los exotrajes, el Obsidian dispara los dos cañones automáticos, el Lumberer dispara el lanzallamas desde el 70 % de inclinación y el cañón en el borde, y el Patriot dispara la minigun, más un misil por cada toque rápido hasta el borde y de vuelta. Desactivado en la nave y mientras Eyes of Liberty controla la vista.", ru = "На геймпаде правый стик, отклонённый до упора, держит огонь: пешком, у орудий техники и в Bastion при включённом Вождении одним стиком. В экзоскелетах Obsidian стреляет из обеих автопушек, Lumberer стреляет из огнемёта с 70 % наклона и из пушки у края, а Patriot стреляет из минигана и выпускает ракету при каждом быстром рывке до края и обратно. Не действует на корабле и пока Eyes of Liberty управляет камерой." } },
 	{ id = "one_stick_drive", group = "accessibility",
 		label = { en = "One stick driving", ["pt-BR"] = "Direção com um analógico", ["zh-CN"] = "单摇杆驾驶", fr = "Conduite à un stick", es = "Conducción con un stick", ru = "Вождение одним стиком" },
 		info = { en = "On gamepads, the left stick drives the APC, HAV, Hammer and Bastion: up or to either side drives ahead, down reverses, and left and right turn.", ["pt-BR"] = "No controle, o analógico esquerdo dirige o APC, o HAV, a Hammer e o Bastion: para cima ou para os lados anda para a frente, para baixo dá ré, e esquerda e direita viram.", ["zh-CN"] = "使用手柄时，左摇杆驾驶 APC、HAV、Hammer 和 Bastion：向上或向两侧推动前进，向下倒车，左右推动转向。", fr = "À la manette, le stick gauche conduit l'APC, le HAV, la Hammer et le Bastion : vers le haut ou sur les côtés pour avancer, vers le bas pour reculer, et gauche et droite pour tourner.", es = "Con mando, el stick izquierdo conduce el APC, el HAV, la Hammer y el Bastion: hacia arriba o a los lados para avanzar, hacia abajo para retroceder, e izquierda y derecha para girar.", ru = "На геймпаде левый стик ведёт APC, HAV, Hammer и Bastion: вверх или в стороны для движения вперёд, вниз для заднего хода, а влево и вправо для поворота." } },
 	{ id = "right_stick_stratagems", group = "accessibility",
 		label = { en = "Right stick stratagems", ["pt-BR"] = "Estratagemas no analógico direito", ["zh-CN"] = "右摇杆输入战略配备", fr = "Stratagèmes au stick droit", es = "Estratagemas con el stick derecho", ru = "Стратагемы правым стиком" },
-		info = { en = "On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code.", ["pt-BR"] = "No controle, com o botão de estratagemas pressionado, cada toque do analógico direito insere uma seta do código.", ["zh-CN"] = "使用手柄时，按住战略配备键期间，右摇杆每拨动一次输入代码的一个箭头。", fr = "À la manette, tant que le bouton des stratagèmes est maintenu, chaque coup de stick droit entre une flèche du code.", es = "Con mando, mientras se mantiene el botón de estratagemas, cada toque del stick derecho introduce una flecha del código.", ru = "На геймпаде, пока зажата кнопка стратагем, каждый рывок правого стика вводит одну стрелку кода." } },
+		info = { en = "On gamepads, while the stratagem button is held, each flick of the right stick enters one arrow of the code. Off while Eyes of Liberty steers the view.", ["pt-BR"] = "No controle, com o botão de estratagemas pressionado, cada toque do analógico direito insere uma seta do código. Desligado enquanto o Eyes of Liberty controla a câmera.", ["zh-CN"] = "使用手柄时，按住战略配备键期间，右摇杆每拨动一次输入代码的一个箭头。Eyes of Liberty 控制视角时不生效。", fr = "À la manette, tant que le bouton des stratagèmes est maintenu, chaque coup de stick droit entre une flèche du code. Inactif quand Eyes of Liberty dirige la vue.", es = "Con mando, mientras se mantiene el botón de estratagemas, cada toque del stick derecho introduce una flecha del código. Desactivado mientras Eyes of Liberty controla la vista.", ru = "На геймпаде, пока зажата кнопка стратагем, каждый рывок правого стика вводит одну стрелку кода. Не действует, пока Eyes of Liberty управляет камерой." } },
+	{ id = "face_button_stratagems", group = "accessibility",
+		label = { en = "Face button stratagems", ["pt-BR"] = "Estratagemas nos botões de ação", ["zh-CN"] = "动作键输入战略配备", fr = "Stratagèmes aux boutons d'action", es = "Estratagemas con los botones de acción", ru = "Стратагемы кнопками действий" },
+		info = { en = "On gamepads, while the stratagem button is held, the four face buttons enter the code: Y or Triangle up, A or Cross down, X or Square left, B or Circle right.", ["pt-BR"] = "No controle, com o botão de estratagemas pressionado, os quatro botões de ação inserem o código: Y ou Triângulo para cima, A ou Cruz para baixo, X ou Quadrado para a esquerda, B ou Círculo para a direita.", ["zh-CN"] = "使用手柄时，按住战略配备键期间，四个动作键输入代码：Y 或三角键为上，A 或叉键为下，X 或方块键为左，B 或圆圈键为右。", fr = "À la manette, tant que le bouton des stratagèmes est maintenu, les quatre boutons d'action entrent le code : Y ou Triangle en haut, A ou Croix en bas, X ou Carré à gauche, B ou Rond à droite.", es = "Con mando, mientras se mantiene el botón de estratagemas, los cuatro botones de acción introducen el código: Y o Triángulo arriba, A o Cruz abajo, X o Cuadrado a la izquierda, B o Círculo a la derecha.", ru = "На геймпаде, пока зажата кнопка стратагем, четыре кнопки действий вводят код: Y или треугольник вверх, A или крестик вниз, X или квадрат влево, B или кружок вправо." } },
+	{ id = "reload_when_empty", group = "accessibility",
+		label = { en = "Reload when empty", ["pt-BR"] = "Recarregar ao esvaziar", ["zh-CN"] = "打空时装填", fr = "Recharger à vide", es = "Recargar al vaciar", ru = "Перезарядка при пустом магазине" },
+		info = { en = "Reloads the weapon in hand once the magazine runs out. One Round reloads guns that keep a round in the chamber with one round left, so the magazine ends up one round fuller. An interrupted reload is not tried again.", ["pt-BR"] = "Recarrega a arma na mão quando o pente acaba. Uma bala recarrega as armas que guardam uma bala na câmara quando resta uma, e o pente fica com uma bala a mais. Uma recarga interrompida não é tentada de novo.", ["zh-CN"] = "弹匣打空时为手中武器装填一次。剩一发：膛内留弹的枪在剩一发时装填，弹匣因此多一发。装填被打断后不会再次尝试。", fr = "Recharge l'arme en main quand le chargeur est vide. Une balle recharge les armes qui gardent une balle chambrée quand il en reste une, et le chargeur compte une balle de plus. Un rechargement interrompu n'est pas retenté.", es = "Recarga el arma en la mano cuando se vacía el cargador. Una bala recarga las armas que guardan una bala en la recámara cuando queda una, y el cargador queda con una bala más. Una recarga interrumpida no se vuelve a intentar.", ru = "Перезаряжает оружие в руках, когда магазин пуст. Один патрон перезаряжает оружие с патроном в патроннике, когда остаётся один патрон, и в магазине становится на патрон больше. Прерванная перезарядка не повторяется." },
+		choices = {
+			{ id = "off", label = { en = "Off", ["pt-BR"] = "Desligado", ["zh-CN"] = "关闭", fr = "Désactivé", es = "Desactivado", ru = "Выкл." } },
+			{ id = "one_round", label = { en = "One Round", ["pt-BR"] = "Uma bala", ["zh-CN"] = "剩一发", fr = "Une balle", es = "Una bala", ru = "Один патрон" } },
+			{ id = "empty", label = { en = "Full Empty", ["pt-BR"] = "Vazio", ["zh-CN"] = "打空", fr = "À vide", es = "Vacío", ru = "Пустой" } },
+		} },
 }
 
 -- Rows bound to options came with Obsidian API 1.16 (mod_settings.BINDS); an older one gets no page.
@@ -1113,6 +1125,41 @@ do
 	-- for waits at most MISSILE_WAIT seconds for the pod (a reload, a cooldown).
 	local FLICK_TIME, MISSILE_WAIT = 0.25, 1
 	local ARROWS = { right = "stratagem_right", left = "stratagem_left", up = "stratagem_up", down = "stratagem_down" }
+	-- The four face buttons by the names Pad.button_index takes (Xbox names; on PlayStation Triangle,
+	-- Cross, Square and Circle), and the arrow each enters.
+	local FACE = { y = "up", a = "down", x = "left", b = "right" }
+
+	-- The pad of a pad number: PadManager.get_pad, else the engine's Pad<n>. nil without one that has
+	-- buttons.
+	local function pad_of(n)
+		local pm = rawget(_G, "PadManager")
+		if type(pm) == "table" and type(pm.get_pad) == "function" then
+			local ok, p = pcall(pm.get_pad, pm, n)
+			if ok and type(p) == "table" and type(p.button) == "function" and type(p.button_index) == "function" then return p end
+		end
+		local p = rawget(_G, "Pad" .. tostring(n))
+		if type(p) == "table" and type(p.button) == "function" and type(p.button_index) == "function" then return p end
+		return nil
+	end
+
+	-- How far a button of a pad is down, 0 to 1. Indices looked up once per pad.
+	local indices = setmetatable({}, { __mode = "k" })
+	local function level(pad, name)
+		local known = indices[pad]
+		if not known then
+			known = {}
+			indices[pad] = known
+		end
+		local i = known[name]
+		if i == nil then
+			local ok, got = pcall(pad.button_index, name)
+			i = (ok and got) or false
+			known[name] = i
+		end
+		if not i then return 0 end
+		local ok, v = pcall(pad.button, i)
+		return ok and tonumber(v) or 0
+	end
 	local held = setmetatable({}, { __mode = "k" })
 	local warned = {}
 
@@ -1133,6 +1180,40 @@ do
 	end
 
 	local function edge(was, s) return s >= (was and EDGE_OFF or EDGE_ON) end
+
+	-- Whether Eyes of Liberty steers the view now (export.active of alomare.eyesofliberty). Its shoulder
+	-- view turns with the right stick on a gamepad, so the options that read that stick step aside while
+	-- it is on. Looked up again every few seconds until found: it may load after this mod.
+	local eol, eol_next = nil, 0
+	local function third_person()
+		if eol == nil then
+			local t = os.clock()
+			if t < eol_next then return false end
+			eol_next = t + 3
+			local ok, ex = pcall(obsidian.import, "alomare.eyesofliberty")
+			if not (ok and type(ex) == "table" and type(ex.active) == "function") then return false end
+			eol = ex
+		end
+		local ok, active = pcall(eol.active)
+		return ok and active == true
+	end
+
+	-- Whether the game runs a mission (the state machine of Boot in "game"): on the ship there is
+	-- nothing to shoot.
+	local function in_mission()
+		local boot = rawget(_G, "Boot")
+		local sm = type(boot) == "table" and boot.state_machine
+		if not sm or type(sm.get_current_state_name) ~= "function" then return true end
+		local ok, name = pcall(sm.get_current_state_name, sm)
+		return not ok or name ~= "menu"
+	end
+
+	local noted = {}
+	local function note(what)
+		if noted[what] then return end
+		noted[what] = true
+		obsidian.log(what)
+	end
 
 	-- Seconds since the game started (Application.time_since_launch), else the process clock.
 	local function now()
@@ -1297,10 +1378,17 @@ do
 		h.sprint = on.edge_sprint and edge(h.sprint, size(raw.move))
 		if h.sprint and info == nil and not data.map and not data.stratagems then data.sprint, data.sprint_amount = true, 1 end
 
+		-- While Eyes of Liberty steers the view, the right stick turns it: neither fire nor codes come
+		-- from that stick then.
+		local third = (on.edge_fire or on.right_stick_stratagems) and third_person()
+		if third then note("right stick options: off while Eyes of Liberty steers the view") end
+
 		-- Stratagems on the right stick: while the stratagem button is held, the stick enters the code.
-		local codes = on.right_stick_stratagems and data.stratagems and (info == nil or info.vehicle_type == "exosuit")
+		local takes_codes = data.stratagems and (info == nil or info.vehicle_type == "exosuit")
+		local codes = on.right_stick_stratagems and takes_codes and not third
 		local aim = size(raw.aim)
-		h.fire = on.edge_fire and edge(h.fire, aim)
+		-- On the ship nothing fires, and a held fire only stopped the sprint.
+		h.fire = on.edge_fire and not third and in_mission() and edge(h.fire, aim)
 		local suit = on.edge_fire and info and driver and info.vehicle_type == "exosuit" and suit_of(vehicle, info) or nil
 		if suit == nil or suit ~= h.suit then h.band, h.rim_at, h.missile = nil, nil, nil end
 		h.suit = suit
@@ -1329,6 +1417,78 @@ do
 		else
 			h.flick = true
 		end
+
+		-- While the stratagem button is held, each press of one of the four face buttons is one press of
+		-- an arrow: Y (Triangle) up, A (Cross) down, X (Square) left, B (Circle) right. The buttons are read
+		-- from the pad itself, so the game's layout and the region's swap of the two lower buttons don't
+		-- move them. What those buttons do in the game (dive, interact, melee, switch weapon) is held back
+		-- while the stratagem button is down. A button already down as the stratagem button goes down
+		-- enters nothing.
+		if on.face_button_stratagems then
+			local pad = pad_of(input.pad_number)
+			local was, now_down = h.buttons or {}, {}
+			for name, arrow in pairs(FACE) do
+				local down = pad ~= nil and level(pad, name) > 0.5
+				now_down[name] = down
+				if down and not was[name] and takes_codes then data[ARROWS[arrow]] = true end
+			end
+			h.buttons = now_down
+			if takes_codes then
+				data.dodge, data.interact, data.interact_button, data.melee, data.switch_weapon = false, false, false, false, false
+			end
+		end
+	end
+
+	-- Reload when empty: the weapon in hand (the inventory weapon whose equipment state is wielded, with a
+	-- firearm or a launcher) reloads by the input's reload, as the reload button does, once its rounds are
+	-- down to the limit: 0, or 1 on One Round for a chambered gun (attributes.chambered: a reload with a
+	-- round in the chamber keeps it, so the magazine holds one more). One try each time the rounds come down
+	-- to the limit, and only once the weapon may reload (reloadable: magazines left, not reloading, not
+	-- full) and has done firing (fire_timer): a reload that doesn't start, or stops, is not tried again
+	-- until the weapon holds more than the limit. On foot, for the player of this machine at the keyboard
+	-- or player 1's pad, or every local pad player with Apply to all local players.
+	local tried = setmetatable({}, { __mode = "k" })
+	local SLOTS = { "primary_weapon", "sidearm_weapon", "support_weapon" }
+	local RELOADS = { "firearm", "launcher" }
+
+	local function held_weapon(unit)
+		local aux, units = rawget(_G, "EntityAux"), rawget(_G, "Unit")
+		local inv = aux.state_master(unit, "inventory")
+		if type(inv) ~= "table" then return nil end
+		for _, slot in ipairs(SLOTS) do
+			local w = inv[slot]
+			if w ~= nil and units.alive(w) then
+				local eq = aux.state(w, "equipment")
+				if type(eq) == "table" and eq.wielded then
+					for _, kind in ipairs(RELOADS) do
+						local st = aux.state_master(w, kind)
+						if type(st) == "table" then return w, st end
+					end
+					return nil
+				end
+			end
+		end
+	end
+
+	local function auto_reload(unit, data)
+		local input = rawget(_G, "EntityAux").state_master(unit, "input")
+		if type(input) ~= "table" or data ~= input.output_table then return false end
+		if input.pad_number ~= rawget(_G, "KEYBOARD_MOUSE_PAD_NUMBER") and not pad_input(unit) then return false end
+		if seat(unit) ~= nil then return false end
+		local w, st = held_weapon(unit)
+		if not w then return false end
+		local rounds = tonumber(st.rounds)
+		if rounds == nil then return false end
+		local limit = 0
+		if on.reload_when_empty == "one_round" and type(st.attributes) == "table" and st.attributes.chambered then limit = 1 end
+		if rounds > limit then
+			tried[w] = nil
+			return false
+		end
+		if tried[w] or st.is_reloading or st.reloadable ~= true or (tonumber(st.fire_timer) or 0) > 0 then return false end
+		tried[w] = true
+		data.reload = true
+		return true
 	end
 
 	-- Single-fire Patriot missile, for every player of this machine. ExosuitStateDefault launches a
@@ -1358,13 +1518,24 @@ do
 
 	obsidian.hook("InputComponent", "queue_command_master", function(original, self, unit, component, command, data, ...)
 		if component == "character" and command == "input" and type(data) == "table" then
-			if on.edge_sprint or on.edge_fire or on.right_stick_stratagems then
+			if on.edge_sprint or on.edge_fire or on.right_stick_stratagems or on.face_button_stratagems then
 				local ok, err = pcall(adapt, unit, data)
 				if not ok then warn("adaptations", err) end
 			end
 			if on.single_fire_patriot_missile then
 				local ok, err = pcall(one_missile, unit, data)
 				if not ok then warn("single-fire patriot missile", err) end
+			end
+			-- Set before and after the call: another mod's hook on this call (Eyes of Liberty, while a pad
+			-- aims with the left trigger) may clear reload on either side, by the order the mods loaded in.
+			if on.reload_when_empty == "one_round" or on.reload_when_empty == "empty" then
+				local ok, asked = pcall(auto_reload, unit, data)
+				if not ok then warn("reload when empty", asked) end
+				if ok and asked then
+					local r = { original(self, unit, component, command, data, ...) }
+					data.reload = true
+					return unpack(r)
+				end
 			end
 		end
 		return original(self, unit, component, command, data, ...)
@@ -1385,9 +1556,14 @@ do
 	-- the move; the bottom drives back. Throttle: that drive added to the triggers, and the round range of
 	-- the stick stretched to a square, so a diagonal gives full throttle and full turn. Tracks: the left
 	-- track the drive plus across, the right one the drive less across, both scaled down together to fit,
-	-- and the turn the other way while pulling back, as the other vehicles have it. The stick goes into the world by the turn between the stick as read and the movement as
-	-- sent, whatever made that turn (the top-down spin, or a camera mod's view), so the vehicle turns it
-	-- back the same way.
+	-- and the turn the other way while pulling back, as the other vehicles have it.
+	-- The vehicle turns the movement back by CameraManager.follow_spin as it stands when it reads it, which
+	-- a camera mod may change for that read (Eyes of Liberty puts the yaw of the shoulder view there, and
+	-- turned the movement by the view a moment before): a stick put into the world by any other turn left
+	-- a bit of turn in a straight push, and the vehicle crept off the line. So the stick goes into the world
+	-- by follow_spin itself, written once before the update, and again right before the read: the update
+	-- calls EntityStateMachine.update for each vehicle just before it reads the input, inside every hook
+	-- on update_masters, whichever order the mods loaded in.
 	local NAMES = {
 		{ "gameobjects/gameobject_infantryvehicle_cannon", "HAV" }, { "gameobjects/gameobject_infantryvehicle", "APC" },
 		{ "gameobjects/gameobject_bike_01", "Hammer" }, { "gameobjects/gameobject_tankdestroyer_01", "Bastion" },
@@ -1427,7 +1603,28 @@ do
 		return left / n, right / n
 	end
 
-	-- Changes the output table of a driver for the vehicle; answers what to put back, or nil.
+	-- The turn the vehicle reads the input back with: cosine and sine of follow_spin (counterclockwise).
+	local function spin()
+		local cm = rawget(_G, "CameraManager")
+		local s = type(cm) == "table" and tonumber(cm.follow_spin) or 0
+		return math.cos(s), math.sin(s)
+	end
+
+	-- Writes what the stick asks of the vehicle into the output table, put into the world by follow_spin.
+	local function apply(b)
+		local out, mv = b.out, b.out.movement
+		local c, n = spin()
+		if b.drive == "throttle" then
+			mv.x, mv.y = c * b.x - n * b.y, n * b.x + c * b.y
+			out.fire_amount = math.max(tonumber(b.fire) or 0, b.ahead)
+			out.throw_amount = math.max(tonumber(b.throw) or 0, -b.ahead)
+		else
+			mv.x, mv.y = -n * b.left, c * b.left
+			b.aim_table.x, b.aim_table.y = -n * b.right, c * b.right
+		end
+	end
+
+	-- What the stick asks of the vehicle, with what to put back; nil to leave the input alone.
 	local function steer(out, raw, drive)
 		local mv = out.movement
 		if type(mv) ~= "table" or out.map then return nil end
@@ -1435,37 +1632,29 @@ do
 		local m = math.sqrt(mx * mx + my * my)
 		local sx, sy = xy(type(raw) == "table" and raw.move or nil)
 		local s = math.sqrt(sx * sx + sy * sy)
-		-- The stick at the strength the game gave the movement, and the turn (cosine c, sine n) from the
-		-- stick into the world.
-		local x, y, c, n = 0, 0, 1, 0
+		-- The stick at the strength the game gave the movement (its dead zone and curve).
+		local x, y = 0, 0
 		if m > 1e-4 then
 			if s <= 1e-4 then return nil end
-			sx, sy = sx / s, sy / s
-			local ux, uy = mx / m, my / m
-			c, n = sx * ux + sy * uy, sx * uy - sy * ux
-			x, y = sx * m, sy * m
+			x, y = sx / s * m, sy / s * m
 		elseif drive == "throttle" then
 			return nil
 		end
-		local back = { out = out, mx = mv.x, my = mv.y, fire = out.fire_amount, throw = out.throw_amount }
+		local b = { out = out, drive = drive, mx = mv.x, my = mv.y, fire = out.fire_amount, throw = out.throw_amount }
 		if drive == "throttle" then
-			x, y = square(x, y)
-			mv.x, mv.y = c * x - n * y, n * x + c * y
-			local ahead = forward(x, y)
-			out.fire_amount = math.max(tonumber(out.fire_amount) or 0, ahead)
-			out.throw_amount = math.max(tonumber(out.throw_amount) or 0, -ahead)
+			b.x, b.y = square(x, y)
+			b.ahead = forward(b.x, b.y)
 		else
-			local left, right = tracks(x, y)
+			b.left, b.right = tracks(x, y)
 			local aim = out.aim
 			if type(aim) ~= "table" then
 				aim = { x = 0, y = 0, z = 0 }
-				out.aim, back.made_aim = aim, true
+				out.aim, b.made_aim = aim, true
 			end
-			back.aim, back.ax, back.ay = aim, aim.x, aim.y
-			mv.x, mv.y = -n * left, c * left
-			aim.x, aim.y = -n * right, c * right
+			b.aim_table, b.ax, b.ay = aim, aim.x, aim.y
 		end
-		return back
+		apply(b)
+		return b
 	end
 
 	local function put_back(b)
@@ -1474,10 +1663,13 @@ do
 		out.fire_amount, out.throw_amount = b.fire, b.throw
 		if b.made_aim then
 			out.aim = nil
-		elseif b.aim then
-			b.aim.x, b.aim.y = b.ax, b.ay
+		elseif b.aim_table then
+			b.aim_table.x, b.aim_table.y = b.ax, b.ay
 		end
 	end
+
+	-- The vehicles of the update now running, with what each driver's stick asks of it.
+	local steering = nil
 
 	local function drive_all(masters, backs)
 		local aux, units = rawget(_G, "EntityAux"), rawget(_G, "Unit")
@@ -1491,7 +1683,10 @@ do
 				local drive = type(out) == "table" and drive_of(type(st.vehicle_info) == "table" and st.vehicle_info or vehicle_info(vehicle))
 				if drive then
 					local back = steer(out, input.input_data, drive)
-					if back then backs[#backs + 1] = back end
+					if back then
+						backs[#backs + 1] = back
+						backs[vehicle] = back
+					end
 					if not named[vehicle] then
 						named[vehicle] = true
 						obsidian.log("one stick driving: " .. name_of(vehicle) .. ", " .. drive)
@@ -1506,13 +1701,25 @@ do
 		local backs = {}
 		local ok, err = pcall(drive_all, masters, backs)
 		if not ok then warn("one stick driving", err) end
+		local outer = steering
+		steering = backs
 		local function pack(...) return { n = select("#", ...), ... } end
 		local r = pack(pcall(original, self, masters, ...))
+		steering = outer
 		for i = #backs, 1, -1 do
 			local done, e = pcall(put_back, backs[i])
 			if not done then warn("one stick driving", e) end
 		end
 		if not r[1] then error(r[2], 0) end
 		return unpack(r, 2, r.n)
+	end)
+
+	obsidian.hook("EntityStateMachine", "update", function(original, unit, ...)
+		local b = steering and steering[unit]
+		if b then
+			local ok, err = pcall(apply, b)
+			if not ok then warn("one stick driving", err) end
+		end
+		return original(unit, ...)
 	end)
 end
