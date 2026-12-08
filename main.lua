@@ -1551,9 +1551,9 @@ do
 	--   the left track, the right stick (the aim turned back, y) the right one. The speed is half the sum
 	--   of the two tracks, the turn half the difference.
 	-- For a driver on a gamepad the table changes while the vehicle reads it, and is put back right after,
-	-- so the character's input stays as the game made it. The stick drives ahead wherever it points but the
-	-- bottom (more than REVERSE across below level), as hard as it is pushed, so pushing across turns on
-	-- the move; the bottom drives back. Throttle: that drive added to the triggers, and the round range of
+	-- so the character's input stays as the game made it. The stick drives ahead anywhere in the top half
+	-- and back anywhere in the bottom half (more than REVERSE across below level), as hard as it is pushed,
+	-- so pushing across turns on the move either way. Throttle: that drive added to the triggers, and the round range of
 	-- the stick stretched to a square, so a diagonal gives full throttle and full turn. Tracks: the left
 	-- track the drive plus across, the right one the drive less across, both scaled down together to fit,
 	-- and the turn the other way while pulling back, as the other vehicles have it.
@@ -1586,12 +1586,13 @@ do
 		return math.max(-1, math.min(1, x * k)), math.max(-1, math.min(1, y * k))
 	end
 
-	-- The stick counts as pulled back below this share of across under level (about 22 degrees).
-	local REVERSE = 0.4
+	-- The stick counts as pulled back below this share of across under level (about 6 degrees), so a push
+	-- across that dips a little does not flip from full ahead to full back.
+	local REVERSE = 0.1
 
 	-- How far ahead (or back, below zero) the stick drives.
 	local function forward(x, y)
-		if y < -REVERSE * math.abs(x) then return y end
+		if y < -REVERSE * math.abs(x) then return math.min(y, -math.abs(x)) end
 		return math.max(y, math.abs(x))
 	end
 
